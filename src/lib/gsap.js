@@ -1,0 +1,61 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import { useGSAP } from '@gsap/react';
+import Lenis from 'lenis';
+
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+
+export const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let lenis = null;
+
+/** One Lenis instance for the whole app, driven by GSAP's ticker so ScrollTrigger stays in sync. */
+export function startSmoothScroll() {
+  if (lenis || prefersReducedMotion()) return lenis;
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+  return lenis;
+}
+
+export const getLenis = () => lenis;
+
+export function scrollToTop() {
+  if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+  else window.scrollTo(0, 0);
+}
+
+export function scrollToEl(target) {
+  if (lenis) lenis.scrollTo(target, { offset: -80, duration: 1.4 });
+  else document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+/*
+ * Intro gate: on the very first load the preloader covers the page, so every page's
+ * intro animation waits for it to lift instead of playing unseen behind it.
+ */
+let releaseIntro = null;
+let introGate =
+  typeof window !== 'undefined' && !prefersReducedMotion() ? new Promise((r) => (releaseIntro = r)) : null;
+
+export function liftIntro() {
+  releaseIntro?.();
+  releaseIntro = null;
+  introGate = null;
+}
+
+/** Page intro timeline: normal 0.9s delay after a page change, or starts as the preloader lifts. */
+export function introTimeline(vars = {}) {
+  const tl = gsap.timeline({ delay: 0.9, ...vars });
+  if (introGate) {
+    tl.pause();
+    // skip timelines whose page was already torn down (e.g. React StrictMode's double mount)
+    introGate.then(() => tl.parent && tl.delay(0.35).restart(true));
+  }
+  return tl;
+}
+
+export { gsap, ScrollTrigger, SplitText, useGSAP };
