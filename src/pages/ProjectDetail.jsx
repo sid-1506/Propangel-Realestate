@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { PillButton, Eyebrow } from '../components/ui';
 import { TLink } from '../components/Transition';
 import { usePageFX } from '../lib/usePageFX';
+import { pic } from '../lib/img';
 import { gsap, ScrollTrigger, prefersReducedMotion, introTimeline } from '../lib/gsap';
 import { projects, company } from '../data/site';
 import NotFound from './NotFound';
@@ -60,7 +61,7 @@ export default function ProjectDetail() {
     <div ref={root} className="page page--detail">
       <section className="dhero">
         <div className="dhero__frame">
-          <img className="dhero__img" src={p.image} alt={`${p.name}, ${p.location}`} />
+          <img className="dhero__img" {...pic(p.image)} fetchPriority="high" alt={`${p.name}, ${p.location}`} />
         </div>
         <div className="dhero__content container">
           <TLink to="/projects" title="Projects" className="back-link">
@@ -117,7 +118,7 @@ export default function ProjectDetail() {
         <div className="container gallery">
           {p.gallery.map((src, i) => (
             <div key={src + i} className={`frame gallery__item gallery__item--${i}`} data-clip>
-              <img data-parallax="8" src={src} alt="" loading="lazy" />
+              <img data-parallax="8" {...pic(src, '(max-width: 899px) 100vw, 50vw')} alt="" loading="lazy" />
             </div>
           ))}
           <p className="fineprint gallery__note">Representative images.</p>
@@ -202,7 +203,7 @@ export default function ProjectDetail() {
       {next && (
         <TLink to={`/projects/${next.slug}`} title={next.name} className="next-project" zoom>
           <div className="next-project__frame">
-            <img data-parallax="12" src={next.image} alt="" />
+            <img data-parallax="12" {...pic(next.image)} alt="" loading="lazy" />
           </div>
           <div className="container next-project__copy">
             <span>Next project</span>

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Eyebrow, WhatsAppIcon, Arrow } from '../components/ui';
 import { usePageFX } from '../lib/usePageFX';
+import { pic } from '../lib/img';
 import { gsap, prefersReducedMotion, introTimeline } from '../lib/gsap';
 import { company, enquiryTypes, projects, whatsapp, localities } from '../data/site';
 
@@ -151,7 +152,7 @@ export default function Contact() {
 
       <section className="band band--short">
         <div className="band__frame">
-          <img data-parallax="14" src="/images/warm-balconies.jpg" alt="Warm-lit balconies of a modern residential tower" />
+          <img data-parallax="14" {...pic('/images/warm-balconies.jpg')} loading="lazy" alt="Warm-lit balconies of a modern residential tower" />
         </div>
         <div className="band__copy container">
           <p className="eyebrow eyebrow--light">

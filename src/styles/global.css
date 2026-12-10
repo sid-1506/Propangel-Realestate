@@ -2515,6 +2515,26 @@ ul {
   }
 }
 
+/* =========================================================
+   SCROLL PERFORMANCE (same effects, less work per frame)
+   ========================================================= */
+/* the hero tower (with its drop shadow) moves from the very first scroll: keep it on its own GPU layer
+   from the start, so the first touch of the screen doesn't stall while that large image is repainted */
+.hero__stage {
+  will-change: transform;
+}
+/* these glass panels sit on top of photos that move with scroll; the blur is recomputed every frame.
+   On phones a smaller radius looks the same at that size and costs a fraction of the GPU time */
+@media (max-width: 899px), (pointer: coarse) {
+  .chip--glass,
+  .pcard__type,
+  .glass-card,
+  .vm__panel {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

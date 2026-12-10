@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { PillButton, Eyebrow } from '../components/ui';
 import { usePageFX } from '../lib/usePageFX';
+import { pic } from '../lib/img';
 import { gsap, prefersReducedMotion, introTimeline } from '../lib/gsap';
 import { company, whyMumbai, compare, servicesAtAGlance, whatsapp } from '../data/site';
 
@@ -41,7 +42,7 @@ export default function About() {
       {/* HERO */}
       <section className="ahero">
         <div className="ahero__frame">
-          <img className="ahero__img" src="/images/mumbai-towers.jpg" alt="Mumbai high-rise skyline" />
+          <img className="ahero__img" {...pic('/images/mumbai-towers.jpg')} fetchPriority="high" alt="Mumbai high-rise skyline" />
         </div>
         <div className="ahero__type">
           <div className="mask">
@@ -137,7 +138,7 @@ export default function About() {
           ].map((v) => (
             <article key={v.k} className="vm__card">
               <div className="frame frame--vm">
-                <img data-parallax="10" src={v.img} alt="" />
+                <img data-parallax="10" {...pic(v.img, '(max-width: 899px) 100vw, 50vw')} alt="" loading="lazy" />
               </div>
               <div className="vm__panel">
                 <Eyebrow>{v.k}</Eyebrow>
@@ -212,7 +213,7 @@ export default function About() {
             </ul>
           </div>
           <div className="frame frame--portrait" data-clip>
-            <img data-parallax="10" src="/images/interior-lobby.jpg" alt="Premium residential lobby" />
+            <img data-parallax="10" {...pic('/images/interior-lobby.jpg', '(max-width: 899px) 100vw, 50vw')} loading="lazy" alt="Premium residential lobby" />
           </div>
         </div>
       </section>

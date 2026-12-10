@@ -4,6 +4,7 @@ const TowerScene = lazy(() => import('../components/TowerScene'));
 import { PillButton, Eyebrow, Marquee, Arrow, WhatsAppIcon } from '../components/ui';
 import { TLink } from '../components/Transition';
 import { usePageFX } from '../lib/usePageFX';
+import { pic } from '../lib/img';
 import { gsap, prefersReducedMotion, introTimeline } from '../lib/gsap';
 import { projects, localities } from '../data/site';
 
@@ -59,7 +60,7 @@ export default function Projects() {
           {featured.map((p, i) => (
             <article key={p.slug} className={`prow ${i % 2 ? 'prow--flip' : ''}`}>
               <TLink to={`/projects/${p.slug}`} title={p.name} className="frame frame--prow" data-clip zoom>
-                <img data-parallax="9" src={p.image} alt={`${p.name}, ${p.location}`} />
+                <img data-parallax="9" {...pic(p.image, '(max-width: 899px) 100vw, 55vw')} loading="lazy" alt={`${p.name}, ${p.location}`} />
                 <span className="pcard__type">{p.type}</span>
               </TLink>
               <div className="prow__info">
@@ -108,7 +109,7 @@ export default function Projects() {
             {more.map((p) => (
               <a key={p.slug} className="mcard" href={p.enquire} target="_blank" rel="noreferrer">
                 <div className="mcard__frame">
-                  <img src={p.image} alt={`${p.name}, ${p.location}`} loading="lazy" />
+                  <img {...pic(p.image, '(max-width: 560px) 100vw, (max-width: 1100px) 50vw, 25vw')} alt={`${p.name}, ${p.location}`} loading="lazy" />
                 </div>
                 <div className="mcard__meta">
                   <div>

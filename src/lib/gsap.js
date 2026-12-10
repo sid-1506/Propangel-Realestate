@@ -6,6 +6,10 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
+// Phones: showing/hiding the browser's address bar resizes the viewport on every scroll direction change.
+// Without this, each of those resizes re-measures every trigger on the page mid-scroll (the visible hitch).
+ScrollTrigger.config({ ignoreMobileResize: true });
+
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { PillButton, Eyebrow, Marquee, Arrow } from '../components/ui';
 import { TLink } from '../components/Transition';
 import { usePageFX } from '../lib/usePageFX';
+import { pic } from '../lib/img';
 import { gsap, prefersReducedMotion, scrollToEl, introTimeline } from '../lib/gsap';
 import { company, stats, projects, whyUs, services, localities, whatsapp, defaultEnquiry } from '../data/site';
 
@@ -188,7 +189,7 @@ export default function Home() {
           </p>
           <div className="intro__grid">
             <div className="frame frame--portrait" data-clip>
-              <img data-parallax="8" src="/images/tower-waves.jpg" alt="Curved balconies of a premium residential tower" />
+              <img data-parallax="8" {...pic('/images/tower-waves.jpg', '(max-width: 899px) 100vw, 45vw')} loading="lazy" alt="Curved balconies of a premium residential tower" />
             </div>
             <div className="intro__copy">
               <h2 className="h2" data-reveal>
@@ -226,7 +227,7 @@ export default function Home() {
       {/* EXPANDING IMAGE */}
       <section className="expand">
         <div className="expand__frame">
-          <img className="expand__img" src="/images/hero-tower-fog.jpg" alt="Premium tower rising into the mist" />
+          <img className="expand__img" {...pic('/images/hero-tower-fog.jpg', '(max-width: 899px) 150vw, 100vw')} loading="lazy" alt="Premium tower rising into the mist" />
           <div className="expand__text">
             <h2 className="display-thin">
               <span data-speed="0.15">elevated</span>
@@ -263,7 +264,7 @@ export default function Home() {
                   return (
                     <Wrapper key={p.slug} className="fcard" style={{ '--o': i }} {...linkProps}>
                       <div className="fcard__frame">
-                        <img className="fcard__img" src={p.image} alt={`${p.name}, ${p.location}`} loading="lazy" />
+                        <img className="fcard__img" {...pic(p.image, '(max-width: 899px) 100vw, 33vw')} alt={`${p.name}, ${p.location}`} loading="lazy" />
                       </div>
                       <div className="fcard__meta">
                         <span className="fcard__index">{String(i + 1).padStart(2, '0')}</span>
@@ -304,7 +305,7 @@ export default function Home() {
         <div className="container spotlight__grid">
           <div className="spotlight__media">
             <div className="frame frame--sticky">
-              <img className="spotlight__img" src="/images/palace-gold.jpg" alt="The Palace Gold, luxury residential tower at night" />
+              <img className="spotlight__img" {...pic('/images/palace-gold.jpg', '(max-width: 899px) 100vw, 50vw')} loading="lazy" alt="The Palace Gold, luxury residential tower at night" />
               <div className="glass-card">
                 <small>Starting</small>
                 <b>₹1.15 Cr*</b>
@@ -394,7 +395,7 @@ export default function Home() {
           <div className="services__list">
             <div className="services__float" aria-hidden="true">
               {services.map((s) => (
-                <img key={s.title} src={s.image} alt="" />
+                <img key={s.title} {...pic(s.image, '360px')} alt="" loading="lazy" />
               ))}
             </div>
             {services.map((s, i) => (
@@ -417,7 +418,7 @@ export default function Home() {
       {/* SKYLINE BAND */}
       <section className="band">
         <div className="band__frame">
-          <img data-parallax="14" src="/images/warm-terraces-night.jpg" alt="Premium residential tower with warm lit terraces at night" />
+          <img data-parallax="14" {...pic('/images/warm-terraces-night.jpg')} loading="lazy" alt="Premium residential tower with warm lit terraces at night" />
         </div>
         <div className="band__copy container">
           <h2 className="display-thin display-thin--sm" data-reveal>

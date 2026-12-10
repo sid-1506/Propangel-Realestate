@@ -216,6 +216,9 @@ export default function TowerScene({ progress, variant = 'day', className = '', 
   const pointer = useRef({ x: 0, y: 0 });
   const [active, setActive] = useState(true);
   const [floors] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 768 ? 20 : 28));
+  // Phones have 2-3x pixel density: rendering every one of those pixels (plus MSAA) is what makes the
+  // GPU fall behind while the page scrolls. 1.5x on a small screen looks the same and costs far less.
+  const [small] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 899px), (pointer: coarse)').matches);
   const palette = PALETTES[variant];
 
   useEffect(() => {
@@ -236,9 +239,9 @@ export default function TowerScene({ progress, variant = 'day', className = '', 
     <div ref={wrap} className={`tower-canvas ${className}`} aria-hidden="true">
       <Canvas
         frameloop={active ? 'always' : 'never'}
-        dpr={[1, 1.75]}
+        dpr={small ? [1, 1.5] : [1, 1.75]}
         camera={{ fov: 30, position: [0, 6, distance], near: 0.02, far: 200 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: !small, alpha: true, powerPreference: 'high-performance' }}
         onCreated={() => onReady?.()}
       >
         <ambientLight intensity={palette.ambient} />
