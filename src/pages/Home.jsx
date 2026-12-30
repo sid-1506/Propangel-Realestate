@@ -1,12 +1,17 @@
 import { useRef } from 'react';
 import { PillButton, Eyebrow, Marquee, Arrow } from '../components/ui';
 import { TLink } from '../components/Transition';
+import HeroSlider from '../components/HeroSlider';
+import HeroPicture from '../components/HeroPicture';
+import { ProjectPhoto, PhotoTag } from '../components/ProjectPhoto';
 import { usePageFX } from '../lib/usePageFX';
-import { pic } from '../lib/img';
-import { gsap, prefersReducedMotion, scrollToEl, introTimeline } from '../lib/gsap';
+import { gsap, prefersReducedMotion } from '../lib/gsap';
+import { isLite } from '../lib/device';
 import { company, stats, projects, whyUs, services, localities, whatsapp, defaultEnquiry } from '../data/site';
 
-const WORD = 'PROPANGEL';
+const fresh = projects.filter((p) => p.fresh);
+const spot = projects.find((p) => p.slug === 'codename-endgame'); // the project in the spotlight
+const palace = projects.find((p) => p.slug === 'the-palace-gold');
 
 export default function Home() {
   const root = useRef(null);
@@ -14,43 +19,8 @@ export default function Home() {
   usePageFX(root, (ctx, contextSafe) => {
     const reduced = prefersReducedMotion();
 
-    /* ---------- HERO ---------- */
-    const letters = gsap.utils.toArray('.hero__word span');
-    if (!reduced) {
-      introTimeline()
-        .from(letters, { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.05 })
-        .from('.hero__building', { yPercent: 30, opacity: 0, duration: 1.8, ease: 'expo.out' }, 0.25)
-        .from('.hero__tagin, .hero__side > *', { y: 24, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, '-=1.3');
-    }
-    // parallax scroll-away: every layer leaves at its own speed (no pin).
-    // It moves the outer wrappers only, so it never fights the intro above (which animates the inner elements)
-    // and the hero comes back exactly as it was when you scroll up again.
-    if (!reduced) {
-      gsap
-        .timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-        .to('.hero__word', { yPercent: 70, ease: 'none' }, 0)
-        .to(letters, { x: (i) => (i - (letters.length - 1) / 2) * 18, opacity: 0.25, ease: 'none' }, 0)
-        .to('.hero__stage', { yPercent: -14, scale: 1.06, ease: 'none' }, 0)
-        .to('.hero__tag', { yPercent: -160, opacity: 0, ease: 'none' }, 0)
-        .to('.hero__side', { y: -140, opacity: 0, ease: 'none' }, 0)
-        .to('.hero__glow', { yPercent: 30, opacity: 0, ease: 'none' }, 0);
-    }
-    let offHero = () => {};
-    // pointer depth: tower drifts with the cursor, the name drifts against it
-    if (!reduced && window.matchMedia('(pointer: fine)').matches) {
-      const tx = gsap.quickTo('.hero__depth', 'x', { duration: 1.2, ease: 'power3.out' });
-      const ty = gsap.quickTo('.hero__depth', 'y', { duration: 1.2, ease: 'power3.out' });
-      const wx = gsap.quickTo('.hero__wordwrap', 'x', { duration: 1.4, ease: 'power3.out' });
-      const onMove = contextSafe((e) => {
-        const nx = e.clientX / window.innerWidth - 0.5;
-        const ny = e.clientY / window.innerHeight - 0.5;
-        tx(nx * 28);
-        ty(ny * 12);
-        wx(nx * -14);
-      });
-      window.addEventListener('pointermove', onMove);
-      offHero = () => window.removeEventListener('pointermove', onMove);
-    }
+    // phones: no scroll-linked work at all, see lib/device.js
+    if (isLite()) return undefined;
 
     /* ---------- EXPANDING IMAGE ---------- */
     if (!reduced) {
@@ -118,66 +88,19 @@ export default function Home() {
       list.addEventListener('mousemove', onMove);
       list.querySelectorAll('.service').forEach((row, i) => {
         row.addEventListener('mouseenter', () => {
-          float.querySelectorAll('img').forEach((img, k) => (img.style.opacity = k === i ? 1 : 0));
+          Array.from(float.children).forEach((el, k) => (el.style.opacity = k === i ? 1 : 0));
           gsap.to(float, { scale: 1, opacity: 1, duration: 0.4 });
         });
       });
       list.addEventListener('mouseleave', () => gsap.to(float, { scale: 0.6, opacity: 0, duration: 0.4 }));
-      return () => {
-        list.removeEventListener('mousemove', onMove);
-        offHero();
-      };
+      return () => list.removeEventListener('mousemove', onMove);
     }
-    return offHero;
+    return undefined;
   });
 
   return (
     <div ref={root} className="page page--home">
-      {/* HERO */}
-      <section className="hero">
-        <div className="hero__inner">
-          <p className="hero__tag">
-            <span className="hero__tagin">Premium residential &amp; commercial towers · Mira Road, Mumbai</span>
-          </p>
-          <div className="hero__wordwrap">
-          <h1 className="hero__word" aria-label="PropAngel">
-            {WORD.split('').map((c, i) => (
-              <span key={i} aria-hidden="true">
-                {c}
-              </span>
-            ))}
-          </h1>
-          </div>
-          <span className="hero__glow" aria-hidden="true" />
-          <div className="hero__stage">
-            <div className="hero__depth">
-              <span className="hero__shadow" aria-hidden="true" />
-              <img
-                className="hero__building"
-                src="/images/hero-building.webp"
-                alt="Premium residential tower with bronze facade and wraparound balconies"
-                fetchPriority="high"
-              />
-            </div>
-          </div>
-          <div className="hero__side hero__side--left">
-            <p>Elevate your lifestyle, embrace our legacy. Your trusted partner for smart real estate decisions.</p>
-            <PillButton to="/projects" title="Projects">
-              Explore projects
-            </PillButton>
-          </div>
-          <div className="hero__side hero__side--right">
-            <ul className="hero__facts">
-              <li>MahaRERA Registered</li>
-              <li>15+ Years</li>
-              <li>3,000+ Brokers</li>
-            </ul>
-            <button className="link-underline" onClick={() => scrollToEl('#intro')}>
-              Scroll to discover
-            </button>
-          </div>
-        </div>
-      </section>
+      <HeroSlider items={fresh} />
 
       {/* INTRO */}
       <section id="intro" className="section intro">
@@ -189,7 +112,8 @@ export default function Home() {
           </p>
           <div className="intro__grid">
             <div className="frame frame--portrait" data-clip>
-              <img data-parallax="8" {...pic('/images/tower-waves.jpg', '(max-width: 899px) 100vw, 45vw')} loading="lazy" alt="Curved balconies of a premium residential tower" />
+              <ProjectPhoto slug="codename-coral" k="balcony-tall" data-parallax="8" sizes="(max-width: 899px) 64vw, 45vw" />
+              <PhotoTag slug="codename-coral" />
             </div>
             <div className="intro__copy">
               <h2 className="h2" data-reveal>
@@ -227,7 +151,7 @@ export default function Home() {
       {/* EXPANDING IMAGE */}
       <section className="expand">
         <div className="expand__frame">
-          <img className="expand__img" {...pic('/images/hero-tower-fog.jpg', '(max-width: 899px) 150vw, 100vw')} loading="lazy" alt="Premium tower rising into the mist" />
+          <ProjectPhoto slug="walchand-park-view" k="facade" phoneHero className="expand__img" sizes="100vw" phoneSizes="90vw" />
           <div className="expand__text">
             <h2 className="display-thin">
               <span data-speed="0.15">elevated</span>
@@ -235,6 +159,7 @@ export default function Home() {
             </h2>
             <p>Redefining urban lifestyles with timeless elegance and world-class experiences.</p>
           </div>
+          <PhotoTag slug="walchand-park-view" className="ptag--wide" />
         </div>
       </section>
 
@@ -255,35 +180,27 @@ export default function Home() {
           <div className="featured__grid">
             {[0, 1, 2].map((c) => (
               <div key={c} className={`featured__col featured__col--${c}`}>
-                {projects.map((p, i) => {
-                  if (i % 3 !== c) return null;
-                  const Wrapper = p.detail ? TLink : 'a';
-                  const linkProps = p.detail
-                    ? { to: `/projects/${p.slug}`, title: p.name, zoom: true }
-                    : { href: p.enquire, target: '_blank', rel: 'noreferrer' };
-                  return (
-                    <Wrapper key={p.slug} className="fcard" style={{ '--o': i }} {...linkProps}>
+                {fresh.map((p, i) =>
+                  i % 3 !== c ? null : (
+                    <TLink key={p.slug} to={`/projects/${p.slug}`} title={p.name} className="fcard" style={{ '--o': i }}>
                       <div className="fcard__frame">
-                        <img className="fcard__img" {...pic(p.image, '(max-width: 899px) 100vw, 33vw')} alt={`${p.name}, ${p.location}`} loading="lazy" />
+                        <HeroPicture slug={p.slug} crop="m" className="fcard__img" phoneSizes="(max-width: 899px) 60vw, 31vw" alt={`${p.name}, ${p.location}`} />
                       </div>
                       <div className="fcard__meta">
-                        <span className="fcard__index">{String(i + 1).padStart(2, '0')}</span>
                         <div>
-                          <h3>
-                            {p.name}
-                            <span className="fcard__arrow">
-                              <Arrow />
-                            </span>
-                          </h3>
+                          <h3>{p.name}</h3>
                           <p>{p.location}</p>
                         </div>
-                        {p.type && <span className="fcard__type">{p.type}</span>}
+                        <p className="fcard__deal">
+                          <span>{p.config}</span>
+                          <b>{p.from ? `From ${p.from}` : 'Price on request'}</b>
+                        </p>
                       </div>
-                    </Wrapper>
-                  );
-                })}
-                {c === projects.length % 3 && (
-                  <TLink to="/projects" title="Projects" className="fcard fcard--end" style={{ '--o': projects.length }}>
+                    </TLink>
+                  )
+                )}
+                {c === fresh.length % 3 && (
+                  <TLink to="/projects" title="Projects" className="fcard fcard--end" style={{ '--o': fresh.length }}>
                     <span>
                       View all
                       <br />
@@ -305,49 +222,60 @@ export default function Home() {
         <div className="container spotlight__grid">
           <div className="spotlight__media">
             <div className="frame frame--sticky">
-              <img className="spotlight__img" {...pic('/images/palace-gold.jpg', '(max-width: 899px) 100vw, 50vw')} loading="lazy" alt="The Palace Gold, luxury residential tower at night" />
+              <ProjectPhoto slug={spot.slug} crop="m" className="spotlight__img" phoneSizes="(max-width: 899px) 64vw, 50vw" />
+              <PhotoTag slug={spot.slug} className="ptag--top" />
               <div className="glass-card">
                 <small>Starting</small>
-                <b>₹1.15 Cr*</b>
+                <b>{spot.from}</b>
               </div>
             </div>
           </div>
           <div className="spotlight__copy">
-            <Eyebrow>Now introducing · The Palace Gold</Eyebrow>
+            <Eyebrow>Now introducing · {spot.name}</Eyebrow>
             <h2 className="h1" data-reveal>
-              Where dreams meet luxury
+              {spot.tagline}
             </h2>
             <p className="lead" data-fade>
-              PropAngel presents The Palace, a landmark residential tower that epitomizes grandeur, seamlessly blending intelligent
-              space utilization, exquisite social infrastructure, and world-class amenities.
+              {spot.overview[0]}
             </p>
-            <p data-fade>
-              Crafted for the discerning, every element elevates lifestyles with effortless luxury and sophistication, with an
-              unmatched living experience fit for royalty.
-            </p>
+            <p data-fade>{spot.overview[1]}</p>
             <dl className="facts" data-stagger>
               <div>
                 <dt>Residences</dt>
-                <dd>2, 3 &amp; 4 Bed</dd>
+                <dd>{spot.config}</dd>
               </div>
               <div>
                 <dt>Starting</dt>
-                <dd>₹1.15 Cr*</dd>
+                <dd>{spot.from}</dd>
               </div>
               <div>
                 <dt>Address</dt>
-                <dd>WEH, Mira Road (E)</dd>
+                <dd>{spot.location}</dd>
               </div>
             </dl>
             <div className="btn-row">
-              <PillButton to="/projects/the-palace-gold" title="The Palace Gold">
+              <PillButton to={`/projects/${spot.slug}`} title={spot.name}>
                 View residences
               </PillButton>
-              <PillButton href={projects[0].enquire} variant="ghost">
+              <PillButton href={spot.enquire} variant="ghost">
                 Enquire
               </PillButton>
             </div>
-            <p className="fineprint">*T&amp;C apply. Artist’s impression.</p>
+            <p className="fineprint">
+              {spot.unitsNote} MahaRERA {spot.rera[0]}.
+            </p>
+            <TLink to={`/projects/${palace.slug}`} title={palace.name} className="also" data-fade>
+              <span>
+                <small>Also introducing</small>
+                <strong>{palace.name}</strong>
+                <span>
+                  {palace.panel.join(' · ')} · {palace.location}
+                </span>
+              </span>
+              <span className="round-btn">
+                <Arrow />
+              </span>
+            </TLink>
           </div>
         </div>
       </section>
@@ -395,7 +323,10 @@ export default function Home() {
           <div className="services__list">
             <div className="services__float" aria-hidden="true">
               {services.map((s) => (
-                <img key={s.title} {...pic(s.image, '360px')} alt="" loading="lazy" />
+                <span key={s.title}>
+                  <ProjectPhoto slug={s.photo[0]} k={s.photo[1]} sizes="440px" alt="" />
+                  <PhotoTag slug={s.photo[0]} link={false} />
+                </span>
               ))}
             </div>
             {services.map((s, i) => (
@@ -418,7 +349,7 @@ export default function Home() {
       {/* SKYLINE BAND */}
       <section className="band">
         <div className="band__frame">
-          <img data-parallax="14" {...pic('/images/warm-terraces-night.jpg')} loading="lazy" alt="Premium residential tower with warm lit terraces at night" />
+          <ProjectPhoto slug="forest-vista" k="pool" data-parallax="14" sizes="(max-width: 899px) 160vw, 120vw" className="band__pool" />
         </div>
         <div className="band__copy container">
           <h2 className="display-thin display-thin--sm" data-reveal>
@@ -428,6 +359,7 @@ export default function Home() {
             Start your property journey
           </PillButton>
         </div>
+        <PhotoTag slug="forest-vista" className="ptag--wide" />
       </section>
     </div>
   );

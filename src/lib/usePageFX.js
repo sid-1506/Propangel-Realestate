@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useGSAP } from './gsap';
-import { initScrollFX, refreshWhenImagesLoad } from './fx';
+import { isLite } from './device';
+import { initScrollFX, prepareSections, refreshWhenImagesLoad } from './fx';
 
 /**
  * Page-specific GSAP code runs first (pins must exist before the triggers below them),
@@ -10,12 +11,15 @@ export function usePageFX(scope, setup) {
   useGSAP(
     (ctx, contextSafe) => {
       const cleanup = setup?.(ctx, contextSafe);
-      initScrollFX(scope);
-      return cleanup;
+      const cleanupFX = initScrollFX(scope);
+      return () => {
+        cleanup?.();
+        cleanupFX?.();
+      };
     },
     { scope }
   );
   useEffect(() => {
-    if (scope.current) return refreshWhenImagesLoad(scope.current);
+    if (scope.current) return isLite() ? prepareSections(scope.current) : refreshWhenImagesLoad(scope.current);
   }, [scope]);
 }

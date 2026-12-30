@@ -1,38 +1,47 @@
 import { lazy, Suspense, useRef } from 'react';
-
-const TowerScene = lazy(() => import('../components/TowerScene'));
-import { PillButton, Eyebrow, Marquee, Arrow, WhatsAppIcon } from '../components/ui';
+import { Eyebrow, Marquee, Arrow } from '../components/ui';
+import ProjectCard from '../components/ProjectCard';
+import { ProjectPhoto, PhotoTag, FactPanel } from '../components/ProjectPhoto';
 import { TLink } from '../components/Transition';
 import { usePageFX } from '../lib/usePageFX';
-import { pic } from '../lib/img';
 import { gsap, prefersReducedMotion, introTimeline } from '../lib/gsap';
+import { isLite } from '../lib/device';
 import { projects, localities } from '../data/site';
+
+const TowerScene = lazy(() => import('../components/TowerScene'));
 
 export default function Projects() {
   const root = useRef(null);
   const progress = useRef(0);
-  const featured = projects.filter((p) => p.detail);
-  const more = projects.filter((p) => !p.detail);
+  const fresh = projects.filter((p) => p.fresh);
+  const more = projects.filter((p) => !p.fresh);
 
   usePageFX(root, () => {
-    gsap.to(progress, {
-      current: 1,
-      ease: 'none',
-      scrollTrigger: { trigger: '.phero', start: 'top top', end: 'bottom top', scrub: true },
-    });
+    if (!isLite())
+      gsap.to(progress, {
+        current: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: '.phero', start: 'top top', end: 'bottom top', scrub: true },
+      });
     if (prefersReducedMotion()) return;
     introTimeline()
       .from('.phero__title span', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.08 })
       .from('.phero__meta > *', { opacity: 0, y: 20, stagger: 0.1, duration: 0.9, ease: 'power3.out' }, '-=0.9');
+    if (isLite()) return;
     gsap.to('.phero__title', { yPercent: 30, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: '.phero', start: 'top top', end: 'bottom top', scrub: true } });
   });
 
   return (
     <div ref={root} className="page page--projects">
       <section className="phero dark">
-        <Suspense fallback={null}>
-          <TowerScene progress={progress} variant="night" className="phero__tower" />
-        </Suspense>
+        {/* phones get a still of the same tower instead of the live 3D scene */}
+        {isLite() ? (
+          <img className="phero__still" src="/images/tower-night.webp" width="900" height="1150" alt="" fetchPriority="high" />
+        ) : (
+          <Suspense fallback={null}>
+            <TowerScene progress={progress} variant="night" className="phero__tower" />
+          </Suspense>
+        )}
         <div className="container phero__inner">
           <h1 className="phero__title" aria-label="Projects">
             {'Projects'.split('').map((c, i) => (
@@ -43,8 +52,8 @@ export default function Projects() {
           </h1>
           <div className="phero__meta">
             <p className="muted-light">
-              {String(projects.length).padStart(2, '0')} handpicked addresses across Mira Road and Mira-Bhayandar, from ready-to-move
-              homes to new-launch towers and commercial spaces.
+              {projects.length} handpicked addresses across Mira Road and Mira-Bhayandar, from ready-to-move homes to new-launch towers
+              and commercial spaces.
             </p>
             <div className="chips chips--light">
               <span className="chip">Residential</span>
@@ -56,38 +65,9 @@ export default function Projects() {
       </section>
 
       <section className="section plist">
-        <div className="container">
-          {featured.map((p, i) => (
-            <article key={p.slug} className={`prow ${i % 2 ? 'prow--flip' : ''}`}>
-              <TLink to={`/projects/${p.slug}`} title={p.name} className="frame frame--prow" data-clip zoom>
-                <img data-parallax="9" {...pic(p.image, '(max-width: 899px) 100vw, 55vw')} loading="lazy" alt={`${p.name}, ${p.location}`} />
-                <span className="pcard__type">{p.type}</span>
-              </TLink>
-              <div className="prow__info">
-                <span className="prow__index">{String(i + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}</span>
-                <h2 className="h1" data-reveal>
-                  {p.name}
-                </h2>
-                <p className="prow__loc">{p.location}</p>
-                <p className="prow__tag">{p.tagline}</p>
-                <dl className="facts facts--compact" data-stagger>
-                  {p.facts.slice(0, 4).map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="btn-row">
-                  <PillButton to={`/projects/${p.slug}`} title={p.name}>
-                    View project
-                  </PillButton>
-                  <a className="icon-link" href={p.enquire} target="_blank" rel="noreferrer">
-                    <WhatsAppIcon /> Enquire
-                  </a>
-                </div>
-              </div>
-            </article>
+        <div className="container plist__grid">
+          {fresh.map((p) => (
+            <ProjectCard key={p.slug} p={p} />
           ))}
         </div>
       </section>
@@ -106,22 +86,33 @@ export default function Projects() {
             </p>
           </div>
           <div className="more__grid" data-stagger>
-            {more.map((p) => (
-              <a key={p.slug} className="mcard" href={p.enquire} target="_blank" rel="noreferrer">
-                <div className="mcard__frame">
-                  <img {...pic(p.image, '(max-width: 560px) 100vw, (max-width: 1100px) 50vw, 25vw')} alt={`${p.name}, ${p.location}`} loading="lazy" />
-                </div>
-                <div className="mcard__meta">
-                  <div>
-                    <h3>{p.name}</h3>
-                    <p>{p.location}</p>
+            {more.map((p) => {
+              const Card = p.detail ? TLink : 'a';
+              const link = p.detail ? { to: `/projects/${p.slug}`, title: p.name } : { href: p.enquire, target: '_blank', rel: 'noreferrer' };
+              return (
+                <Card key={p.slug} className="mcard" {...link}>
+                  <div className="mcard__frame">
+                    {p.related ? (
+                      <>
+                        <ProjectPhoto slug={p.related.slug} crop="m" phoneSizes="(max-width: 560px) 64vw, (max-width: 1100px) 50vw, 25vw" />
+                        <PhotoTag slug={p.related.slug} link={false} className="ptag--corner" />
+                      </>
+                    ) : (
+                      <FactPanel lines={p.panel} />
+                    )}
                   </div>
-                  <span className="round-btn">
-                    <Arrow />
-                  </span>
-                </div>
-              </a>
-            ))}
+                  <div className="mcard__meta">
+                    <div>
+                      <h3>{p.name}</h3>
+                      <p>{p.location}</p>
+                    </div>
+                    <span className="round-btn">
+                      <Arrow />
+                    </span>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
         </div>
       </section>

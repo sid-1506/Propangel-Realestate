@@ -1,4 +1,5 @@
 import { gsap, ScrollTrigger, SplitText, prefersReducedMotion } from './gsap';
+import { isLite } from './device';
 
 /**
  * Declarative scroll effects. Call inside a useGSAP() callback so everything
@@ -16,6 +17,7 @@ import { gsap, ScrollTrigger, SplitText, prefersReducedMotion } from './gsap';
  */
 export function initScrollFX(scope) {
   const root = scope?.current ?? document;
+  if (isLite()) return liteFX(root);
   const q = (sel) => Array.from(root.querySelectorAll(sel));
   const reduced = prefersReducedMotion();
 
@@ -150,6 +152,74 @@ export function initScrollFX(scope) {
       { scaleX: 1, transformOrigin: 'left center', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } }
     );
   });
+}
+
+/**
+ * The phone version. The same attributes get one gentle rise-and-fade each, played once by CSS on the
+ * compositor. Nothing listens to scrolling, so nothing can hold a scroll frame up.
+ */
+function liteFX(root) {
+  const reduced = prefersReducedMotion();
+  const fmt = (el, v) => (el.textContent = el.dataset.format === '1' ? Math.round(v).toLocaleString('en-IN') : Math.round(v));
+  const counters = Array.from(root.querySelectorAll('[data-count]'));
+  counters.forEach((el) => fmt(el, reduced ? Number(el.dataset.count) : 0));
+  if (reduced) return undefined;
+
+  const rise = [];
+  root.querySelectorAll('[data-reveal], [data-fade], [data-clip], [data-line], [data-scrub-words]').forEach((el) => rise.push(el));
+  root.querySelectorAll('[data-stagger]').forEach((el) => {
+    Array.from(el.children).forEach((kid, i) => {
+      kid.style.setProperty('--d', `${Math.min(i, 5) * 60}ms`);
+      rise.push(kid);
+    });
+  });
+  const tweens = [];
+  const io = new IntersectionObserver(
+    (list) =>
+      list.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        if (e.target.dataset.count) {
+          const o = { v: 0 };
+          tweens.push(gsap.to(o, { v: Number(e.target.dataset.count), duration: 1.4, ease: 'power2.out', onUpdate: () => fmt(e.target, o.v) }));
+        } else e.target.classList.add('fx-in');
+      }),
+    { rootMargin: '0px 0px -8% 0px' }
+  );
+  rise.forEach((el) => {
+    el.classList.add('fx');
+    io.observe(el);
+  });
+  counters.forEach((el) => io.observe(el));
+  return () => {
+    io.disconnect();
+    tweens.forEach((t) => t.kill());
+    rise.forEach((el) => el.classList.remove('fx', 'fx-in'));
+  };
+}
+
+/**
+ * Phones: the page starts with only its first screens laid out (content-visibility in projects.css), which gets
+ * it on screen sooner. The rest is then prepared here, one section per idle moment, so that no layout work is
+ * left for the time when somebody is scrolling.
+ */
+export function prepareSections(root) {
+  if (!isLite()) return undefined;
+  const idle = window.requestIdleCallback ? (fn) => window.requestIdleCallback(fn, { timeout: 400 }) : (fn) => setTimeout(fn, 60);
+  const queue = [...root.querySelectorAll(':scope > section'), document.querySelector('.footer')].filter(Boolean);
+  let off = false;
+  const next = () => {
+    const el = !off && queue.shift();
+    if (!el) return;
+    el.style.contentVisibility = 'visible';
+    void el.offsetHeight; // lay it out now, in this idle moment
+    idle(next);
+  };
+  const t = setTimeout(() => idle(next), 500);
+  return () => {
+    off = true;
+    clearTimeout(t);
+  };
 }
 
 /** Refresh trigger positions once every image in the page has loaded. */

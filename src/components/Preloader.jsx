@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import Logo from './Logo';
 import { gsap, getLenis, liftIntro, prefersReducedMotion } from '../lib/gsap';
+import { isLite } from '../lib/device';
 
 const TowerScene = lazy(() => import('./TowerScene'));
 const STILL = { current: 0 };
@@ -12,7 +14,7 @@ const BUILD_CAP_MS = 2600; // once the scene is up, the fly-in starts by this po
  * First-load screen: the night tower from the projects page builds itself, then the camera
  * flies into one glowing window and the site opens out of that light (about 2 seconds in all).
  */
-export default function Preloader() {
+function TowerPreloader() {
   const el = useRef(null);
   const fly = useRef({ current: 0 }).current;
   const started = useRef(false);
@@ -73,10 +75,20 @@ export default function Preloader() {
       </Suspense>
       <span className="preloader__flash" />
       <span className="preloader__mark">
-        <b>Prop</b>
-        <i />
-        <span>Angel</span>
+        <Logo />
       </span>
     </div>
   );
 }
+
+/**
+ * Phones skip the first-load screen: the photo of the first project is already in index.html
+ * (see scripts/first-paint.js), and nothing should stand between a visitor and that.
+ */
+function NoPreloader() {
+  useEffect(liftIntro, []);
+  return null;
+}
+
+const Preloader = isLite() ? NoPreloader : TowerPreloader;
+export default Preloader;

@@ -1,5 +1,6 @@
 // All company facts below come from the old propangel.com (see ../company-data.md).
-// Images are Unsplash stock photos used for representation only.
+// Pictures are the projects' own: `photo` is [project slug, picture key in media.json].
+import { newProjects } from './projects';
 
 export const company = {
   name: 'PropAngel',
@@ -38,22 +39,22 @@ export const services = [
   {
     title: 'Buy Property',
     text: 'Verified listings matched to your budget, location preference, and lifestyle goals.',
-    image: '/images/interior-living.jpg',
+    photo: ['shree-ram-krishna-garden', 'living'],
   },
   {
     title: 'Sell Property',
     text: 'Smart pricing, qualified buyers, and faster closings with complete transaction support.',
-    image: '/images/facade-balconies.jpg',
+    photo: ['sunteck-skypark', 'tower-close'],
   },
   {
     title: 'Rent Property',
     text: 'Curated rental options for families, working professionals, and investors.',
-    image: '/images/interior-bedroom.jpg',
+    photo: ['shree-ram-krishna-garden', 'bedroom'],
   },
   {
     title: 'Investment Guidance',
     text: 'Data-backed advice for high-growth corridors and long-term portfolio returns.',
-    image: '/images/mumbai-highrise.jpg',
+    photo: ['prestige-garden-trails', 'aerial'],
   },
 ];
 
@@ -111,14 +112,20 @@ export const localities = ['Mira Road', 'Bhayandar', 'Andheri', 'Thane', 'Navi M
 
 const projectEnquiry = (name) => whatsapp(`Hi PropAngel, I am interested in ${name}. Please share more details.`);
 
-export const projects = [
+/*
+ * The earlier projects. We have no pictures of these buildings, so none is shown as if it were theirs:
+ *   `panel`   two short facts, shown on a dark panel where a picture would be
+ *   `related` pictures of the developer's newer project on the same land, always named as that project
+ * To give one its own pictures, add it to media.json and set `related` to its own slug.
+ */
+const earlierProjects = [
   {
     slug: 'the-palace-gold',
     name: 'The Palace Gold',
     short: 'The Palace',
     type: 'Residential',
     location: 'WEH, Mira Road (E)',
-    image: '/images/palace-gold.jpg',
+    panel: ['2, 3 & 4 Bed', 'From ₹1.15 Cr*'],
     tagline: 'Homes above the skyline',
     facts: [
       ['Configuration', '2, 3 & 4 Bed Residences'],
@@ -131,8 +138,7 @@ export const projects = [
       'Crafted for the discerning, every element elevates lifestyles with effortless luxury and sophistication. Experience a realm of opulence, where architectural brilliance meets unparalleled comfort, ensuring an unmatched living experience fit for royalty. Step into a world where every detail is designed to perfection, redefining urban elegance.',
     ],
     amenities: [],
-    gallery: ['/images/interior-living.jpg', '/images/interior-bedroom.jpg', '/images/warm-living.jpg', '/images/interior-lounge.jpg'],
-    note: '*T&C apply. Artist’s impression.',
+    note: '*T&C apply.',
     enquire: projectEnquiry('The Palace Gold'),
     detail: true,
   },
@@ -141,7 +147,7 @@ export const projects = [
     name: 'JP Connect',
     type: 'Commercial',
     location: 'Vinay Nagar, Mira Road East',
-    image: '/images/jp-connect.jpg',
+    panel: ['Office & retail', '295 – 436 sq. ft.'],
     tagline: 'Connect. Grow. Succeed.',
     facts: [
       ['Developer', 'JP Infra'],
@@ -169,7 +175,6 @@ export const projects = [
       { title: 'Healthcare', items: ['Samartha Hospital', 'Bhaktivedanta Hospitals', 'Life Care Hospitals', 'Wockhardt Hospitals'] },
       { title: 'Hotels & Restaurants', items: ['GCC Hotel', 'Sai Palace Hotel', 'Delhi Darbar', 'The Boat Club'] },
     ],
-    gallery: ['/images/office-interior.jpg', '/images/interior-lobby.jpg', '/images/facade-lines.jpg', '/images/warm-lobby.jpg'],
     enquire: projectEnquiry('JP Connect'),
     detail: true,
   },
@@ -178,7 +183,12 @@ export const projects = [
     name: 'Kalpataru Srishti',
     type: 'Residential',
     location: 'Poonam Garden, Mira Road East',
-    image: '/images/kalpataru.jpg',
+    related: {
+      slug: 'srishti-namaah',
+      title: 'New at Srishti: Srishti Namaah',
+      text: 'These pictures show Srishti Namaah, Kalpataru’s new towers in the Srishti neighbourhood.',
+      keys: ['pool', 'club', 'front', 'podium'],
+    },
     tagline: 'Ready to move, set in 9.36 acres',
     facts: [
       ['Developer', 'Kalpataru Group'],
@@ -193,7 +203,6 @@ export const projects = [
       'Residents enjoy a gymnasium, power backup, children’s play area, swimming pool, squash court and 24×7 security within a gated community, with schools nearby.',
     ],
     amenities: ['Yoga / Meditation Area', 'Fountains', 'Children’s Play Area', 'Swimming Pool', 'Indoor Games', 'Landscape Garden', 'Entrance Lobby', 'Club House', 'Gym', 'Squash Court', 'Power Backup', '24×7 Security'],
-    gallery: ['/images/interior-lounge.jpg', '/images/warm-living.jpg', '/images/interior-bedroom.jpg', '/images/interior-lobby.jpg'],
     address: 'Srishti Complex, Mira Road East, Mira Bhayandar, Maharashtra',
     mapEmbed: 'https://maps.google.com/maps?q=Srishti%20Complex%2C%20Mira%20Road%20East%2C%20Mira%20Bhayandar%2C%20Maharashtra&t=m&z=15&output=embed&iwloc=near',
     enquire: projectEnquiry('Kalpataru Srishti'),
@@ -204,7 +213,12 @@ export const projects = [
     name: 'JP North Garden City',
     type: 'Residential',
     location: 'Kashimira, Mira Road East',
-    image: '/images/jp-north.jpg',
+    related: {
+      slug: 'codename-endgame',
+      title: 'The final chapter: Codename Endgame',
+      text: 'These pictures show Codename Endgame, the closing phase of North Garden City.',
+      keys: ['club', 'crown', 'evening', 'podium'],
+    },
     tagline: 'Homes amid green environs',
     facts: [
       ['Configuration', '1, 2 & 3 BHK'],
@@ -217,16 +231,18 @@ export const projects = [
       'The project offers 3 exquisite clubhouses with relaxing swimming pools, a kids’ play area, a gym, a yoga space, a spa and a café. Female residents can enjoy the comfort of private swimming pools. The complex also houses a school, hospital, multiplex and a fabulous mall.',
     ],
     amenities: ['Club House', 'Library', 'Amphitheatre', 'Gym', 'Swimming Pool', 'Banquet Hall', 'Creche', 'Game Room', 'Mini Theatre', 'Spa', 'Yoga Space', 'Café'],
-    gallery: ['/images/interior-living.jpg', '/images/warm-living.jpg', '/images/interior-lounge.jpg', '/images/interior-bedroom.jpg'],
     address: 'Atria 3A, Vinay Nagar Rd, Kashimira, Mira Road East, Mira Bhayandar, Maharashtra 401107',
     mapEmbed: 'https://maps.google.com/maps?q=Atria%203A%2C%20Vinay%20Nagar%20Rd%2C%20Kashimira%2C%20Mira%20Road%20East%2C%20Mira%20Bhayandar%2C%20Maharashtra%20401107&t=m&z=15&output=embed&iwloc=near',
     enquire: projectEnquiry('JP North Garden City'),
     detail: true,
   },
-  { slug: 'suntek', name: 'Suntek', location: 'Shanti Park, Mira Road', image: '/images/suntek.jpg', enquire: projectEnquiry('Suntek, Shanti Park') },
-  { slug: 'vihang', name: 'Vihang', location: 'Naya Nagar, Mira Road', image: '/images/vihang.jpg', enquire: projectEnquiry('Vihang, Naya Nagar') },
-  { slug: 'mayfair', name: 'Mayfair', location: 'Kanakia Road, Mira Road', image: '/images/mayfair.jpg', enquire: projectEnquiry('Mayfair, Kanakia Road') },
-  { slug: 'sanghavi', name: 'Sanghavi', location: 'Mira-Bhayandar', image: '/images/sanghavi.jpg', enquire: projectEnquiry('Sanghavi, Mira-Bhayandar') },
+  { slug: 'vihang', name: 'Vihang', location: 'Naya Nagar, Mira Road', panel: ['Vihang', 'Ask us for details'], enquire: projectEnquiry('Vihang, Naya Nagar') },
+];
+
+/** Everything on the site, newest first. `fresh` projects have official pictures, plans and brochures. */
+export const projects = [
+  ...newProjects.map((p) => ({ ...p, type: 'Residential', enquire: projectEnquiry(p.name), detail: true, fresh: true })),
+  ...earlierProjects,
 ];
 
 export const enquiryTypes = ['Buy a property', 'Sell a property', 'Rent a property', 'Investment guidance', 'Commercial space', 'Home loan & documentation', 'Free property valuation'];

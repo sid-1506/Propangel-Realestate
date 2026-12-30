@@ -1,7 +1,9 @@
 import { useRef } from 'react';
 import { gsap, useGSAP, prefersReducedMotion } from '../lib/gsap';
+import { isLite } from '../lib/device';
 import { company, whatsapp, defaultEnquiry, localities } from '../data/site';
 import { TLink } from './Transition';
+import Logo from './Logo';
 import { PillButton } from './ui';
 
 export default function Footer() {
@@ -9,11 +11,10 @@ export default function Footer() {
 
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
-      gsap.from('.footer__word span', {
+      if (isLite() || prefersReducedMotion()) return;
+      gsap.from('.footer__word .brand', {
         yPercent: 100,
         ease: 'none',
-        stagger: 0.04,
         scrollTrigger: { trigger: '.footer__word', start: 'top bottom', end: 'bottom bottom', scrub: true, refreshPriority: -10 },
       });
     },
@@ -24,6 +25,9 @@ export default function Footer() {
     <footer ref={root} className="footer">
       <div className="container footer__top">
         <div className="footer__cta">
+          <TLink to="/" title="Home" className="footer__logo" aria-label="PropAngel home">
+            <Logo />
+          </TLink>
           <p className="footer__kicker">Ready to take the next step in Mumbai real estate?</p>
           <h2 className="footer__title">Let’s find the address you’ll call home.</h2>
           <div className="footer__actions">
@@ -66,9 +70,7 @@ export default function Footer() {
       </div>
 
       <div className="footer__word" aria-hidden="true">
-        {'PROPANGEL'.split('').map((c, i) => (
-          <span key={i}>{c}</span>
-        ))}
+        <Logo />
       </div>
 
       <div className="container footer__legal">

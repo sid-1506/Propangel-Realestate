@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { Eyebrow, WhatsAppIcon, Arrow } from '../components/ui';
+import { ProjectPhoto, PhotoTag } from '../components/ProjectPhoto';
 import { usePageFX } from '../lib/usePageFX';
-import { pic } from '../lib/img';
-import { gsap, prefersReducedMotion, introTimeline } from '../lib/gsap';
+import { prefersReducedMotion, introTimeline } from '../lib/gsap';
 import { company, enquiryTypes, projects, whatsapp, localities } from '../data/site';
 
 export default function Contact() {
@@ -152,7 +152,7 @@ export default function Contact() {
 
       <section className="band band--short">
         <div className="band__frame">
-          <img data-parallax="14" {...pic('/images/warm-balconies.jpg')} loading="lazy" alt="Warm-lit balconies of a modern residential tower" />
+          <ProjectPhoto slug="codename-coral" data-parallax="14" sizes="110vw" phoneSizes="80vw" />
         </div>
         <div className="band__copy container">
           <p className="eyebrow eyebrow--light">
@@ -163,6 +163,7 @@ export default function Contact() {
             {localities.map((l) => l.replace(/ /g, '\u00a0')).join('\u00a0· ')}
           </h2>
         </div>
+        <PhotoTag slug="codename-coral" className="ptag--wide" />
       </section>
     </div>
   );

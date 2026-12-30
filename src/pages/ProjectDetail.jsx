@@ -3,9 +3,11 @@ import { useParams } from 'react-router-dom';
 import { PillButton, Eyebrow } from '../components/ui';
 import { TLink } from '../components/Transition';
 import { usePageFX } from '../lib/usePageFX';
-import { pic } from '../lib/img';
 import { gsap, ScrollTrigger, prefersReducedMotion, introTimeline } from '../lib/gsap';
+import { isLite } from '../lib/device';
 import { projects, company } from '../data/site';
+import { ProjectPhoto, FactPanel } from '../components/ProjectPhoto';
+import ProjectPage from './ProjectPage';
 import NotFound from './NotFound';
 
 function Accordion({ groups }) {
@@ -37,32 +39,36 @@ function Accordion({ groups }) {
 
 export default function ProjectDetail() {
   const { slug } = useParams();
-  const root = useRef(null);
   const p = projects.find((x) => x.slug === slug && x.detail);
   const list = projects.filter((x) => x.detail);
-  const next = p ? list[(list.indexOf(p) + 1) % list.length] : null;
+  const group = list.filter((x) => Boolean(x.fresh) === Boolean(p?.fresh)); // current projects lead to current projects
+  const next = p ? group[(group.indexOf(p) + 1) % group.length] : null;
 
   useEffect(() => {
-    if (p) document.title = `${p.name} | PropAngel`;
+    if (p) document.title = `${p.name}, ${p.location} | PropAngel`;
   }, [p]);
 
+  if (!p) return <NotFound />;
+  return p.fresh ? <ProjectPage p={p} next={next} /> : <EarlierProject p={p} next={next} />;
+}
+
+/** Page for the earlier projects in site.js. The only pictures it can show are those of a related newer project. */
+function EarlierProject({ p, next }) {
+  const root = useRef(null);
+  const related = p.related && { ...p.related, project: projects.find((x) => x.slug === p.related.slug) };
+
   usePageFX(root, () => {
-    if (!p || prefersReducedMotion()) return;
+    if (prefersReducedMotion()) return;
     introTimeline()
       .from('.dhero__title .word', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.08 })
       .from('.dhero__meta > *', { opacity: 0, y: 16, stagger: 0.08, duration: 0.8 }, '-=0.9');
-    gsap.fromTo('.dhero__img', { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.dhero', start: 'top top', end: 'bottom top', scrub: true } });
+    if (isLite()) return;
     gsap.to('.dhero__content', { yPercent: -40, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.dhero', start: 'top top', end: 'bottom top', scrub: true } });
   });
-
-  if (!p) return <NotFound />;
 
   return (
     <div ref={root} className="page page--detail">
       <section className="dhero">
-        <div className="dhero__frame">
-          <img className="dhero__img" {...pic(p.image)} fetchPriority="high" alt={`${p.name}, ${p.location}`} />
-        </div>
         <div className="dhero__content container">
           <TLink to="/projects" title="Projects" className="back-link">
             ← All projects
@@ -114,16 +120,33 @@ export default function ProjectDetail() {
         </div>
       </section>
 
-      <section className="section section--tight">
-        <div className="container gallery">
-          {p.gallery.map((src, i) => (
-            <div key={src + i} className={`frame gallery__item gallery__item--${i}`} data-clip>
-              <img data-parallax="8" {...pic(src, '(max-width: 899px) 100vw, 50vw')} alt="" loading="lazy" />
+      {related && (
+        <section className="section section--tight">
+          <div className="container">
+            <div className="section-head section-head--row">
+              <h2 className="h2" data-reveal>
+                {related.title}
+              </h2>
+              <p className="lead" data-fade>
+                {related.text}{' '}
+                <TLink to={`/projects/${related.slug}`} title={related.project.name} className="link-underline">
+                  See {related.project.name}
+                </TLink>
+              </p>
             </div>
-          ))}
-          <p className="fineprint gallery__note">Representative images.</p>
-        </div>
-      </section>
+            <div className="gallery">
+              {related.keys.map((k, i) => (
+                <figure key={k} className={`gallery__item--${i}`}>
+                  <div className="frame" data-clip>
+                    <ProjectPhoto slug={related.slug} k={k} data-parallax="8" sizes="(max-width: 899px) 90vw, 60vw" />
+                  </div>
+                  <figcaption>{related.project.name}, artist’s impression</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {p.amenities?.length > 0 && (
         <section className="section dark">
@@ -201,15 +224,18 @@ export default function ProjectDetail() {
       </section>
 
       {next && (
-        <TLink to={`/projects/${next.slug}`} title={next.name} className="next-project" zoom>
-          <div className="next-project__frame">
-            <img data-parallax="12" {...pic(next.image)} alt="" loading="lazy" />
-          </div>
-          <div className="container next-project__copy">
-            <span>Next project</span>
+        <TLink to={`/projects/${next.slug}`} title={next.name} className="container pp-next">
+          <span className="pp-next__pic">
+            {next.related ? <ProjectPhoto slug={next.related.slug} alt="" phoneSizes="64vw" sizes="50vw" /> : <FactPanel lines={next.panel} />}
+          </span>
+          <span className="pp-next__copy">
+            <small>Next project</small>
             <strong>{next.name}</strong>
-            <span>{next.location}</span>
-          </div>
+            <span>
+              {next.location}
+              {next.related && <><br />Pictured: {projects.find((x) => x.slug === next.related.slug).name}, artist’s impression</>}
+            </span>
+          </span>
         </TLink>
       )}
     </div>

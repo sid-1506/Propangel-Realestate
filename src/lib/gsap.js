@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import Lenis from 'lenis';
+import { isLite } from './device';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -15,9 +16,12 @@ export const prefersReducedMotion = () =>
 
 let lenis = null;
 
-/** One Lenis instance for the whole app, driven by GSAP's ticker so ScrollTrigger stays in sync. */
+/**
+ * One Lenis instance for the whole app, driven by GSAP's ticker so ScrollTrigger stays in sync.
+ * Phones keep their own scrolling: it runs off the main thread, and nothing can be smoother than that.
+ */
 export function startSmoothScroll() {
-  if (lenis || prefersReducedMotion()) return lenis;
+  if (lenis || isLite() || prefersReducedMotion()) return lenis;
   lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
@@ -34,7 +38,7 @@ export function scrollToTop() {
 
 export function scrollToEl(target) {
   if (lenis) lenis.scrollTo(target, { offset: -80, duration: 1.4 });
-  else document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+  else document.querySelector(target)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 }
 
 /*
@@ -45,6 +49,9 @@ let releaseIntro = null;
 let introGate =
   typeof window !== 'undefined' && !prefersReducedMotion() ? new Promise((r) => (releaseIntro = r)) : null;
 
+/** Resolves when the first-load screen has gone (straight away on later pages). */
+export const afterIntro = () => introGate ?? Promise.resolve();
+
 export function liftIntro() {
   releaseIntro?.();
   releaseIntro = null;
@@ -53,11 +60,11 @@ export function liftIntro() {
 
 /** Page intro timeline: normal 0.9s delay after a page change, or starts as the preloader lifts. */
 export function introTimeline(vars = {}) {
-  const tl = gsap.timeline({ delay: 0.9, ...vars });
+  const tl = gsap.timeline({ delay: isLite() ? 0.5 : 0.9, ...vars });
   if (introGate) {
     tl.pause();
     // skip timelines whose page was already torn down (e.g. React StrictMode's double mount)
-    introGate.then(() => tl.parent && tl.delay(0.35).restart(true));
+    introGate.then(() => tl.parent && tl.delay(isLite() ? 0.05 : 0.35).restart(true));
   }
   return tl;
 }

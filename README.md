@@ -16,28 +16,37 @@ npm run preview   # serve the build, http://localhost:4173
 
 | Route | Contents |
 | --- | --- |
-| `/` | Pinned 3D tower hero, intro and stats, full-bleed image reveal, horizontal project rail, Palace Gold spotlight, stacking "why us" cards, services, CTA |
+| `/` | Slideshow of all current projects, intro and stats, full-bleed image reveal, project cards, Palace Gold spotlight, stacking "why us" cards, services, CTA |
 | `/about` | Story, MahaRERA section, vision and mission, why Mumbai, how we compare, services, founder |
-| `/projects` | 3D night tower hero, featured projects, the rest of the portfolio |
-| `/projects/:slug` | Detail pages: `the-palace-gold`, `jp-connect`, `kalpataru-srishti`, `jp-north-garden-city` |
+| `/projects` | 3D night tower hero, the current projects, the rest of the portfolio |
+| `/projects/:slug` | One page per project: gallery, homes and prices, floor plans, amenities, what's nearby, address and map, brochure downloads. The earlier projects (`the-palace-gold`, `jp-connect`, `kalpataru-srishti`, `jp-north-garden-city`) keep their simpler page |
 | `/contact` | Office details, enquiry form, map |
 
 ## Where things live
 
-- **Content.** All company details, projects, stats and services are in `src/data/site.js`. That data comes from `../company-data.md`.
+- **Projects.** The current projects are in `src/data/projects.js`: name, price, homes, amenities, distances, address, RERA numbers. The order there is the order of the slideshow. Leave out `from` and the site says "Price on request".
+- **Project files.** `src/data/media.json` lists every picture, floor plan and PDF of a project. The files are in `public/projects/<slug>/` and `public/brochures/`. Pictures are named `<key>-<width>.webp`, and the widths listed must exist on disk.
+  - `hero-m-*` is the portrait crop for phones and `hero-d-*` the wide crop for computers, each as AVIF and WebP.
+- **Other content.** Company details, earlier projects, stats and services are in `src/data/site.js`. That data comes from `../company-data.md`.
 - **Scroll effects.** Effects are set with data attributes on elements and handled in `src/lib/fx.js`:
   - `data-reveal`, `data-parallax`, `data-clip`, `data-fade`, `data-stagger`
   - `data-scrub-words`, `data-count`, `data-line`
+- **Phones.** `src/lib/device.js` decides once per visit whether a screen gets the light version: no 3D, no scroll-linked effects, only opacity and transform animations.
+  - `scripts/first-paint.js` puts the first slide straight into `index.html`, so it shows before any JavaScript has loaded. Keep its class names in step with `HeroSlider.jsx` and `Nav.jsx`.
+- **Slideshow.** `src/components/HeroSlider.jsx`. It downloads and decodes the next photo before it moves.
 - **3D tower.** The tower is drawn from code in `src/components/TowerScene.jsx`. It is loaded only when needed and pauses when it is off-screen.
-- **Styles.** All styles are in `src/styles/global.css`. Colour and spacing tokens are at the top of the file.
+- **Styles.** `src/styles/global.css` has the shared styles, with colour and spacing tokens at the top. `src/styles/projects.css` has the slideshow, project cards, project pages and picture viewer.
 
 ## Before going live
 
-- **Images.** The images in `public/images/` are free Unsplash photos and are for representation only. Photographer credits are in `src/image-credits.json`.
-  - Replace them with official project renders where available.
-  - Keep the same file names, or update the paths in `site.js`.
-- **Logo.** The nav shows a text wordmark ("PROPANGEL" in Gilroy). The favicon in `public/favicon.svg` is still a placeholder "PA" mark. Swap in the real logo when you have it.
-- **Font.** The PropAngel wordmark uses Gilroy Light and ExtraBold from `public/fonts/`. These are the two free weights from the designer, Radomir Tinkov (tinkov.info). His free EULA allows commercial use and use on websites through @font-face. Do not redistribute the font files separately.
+- **Project pictures.** They come from the developers' own files. Every one is labelled as an artist's impression or a representational image; keep those labels.
+- **Prices.** Check them against the developers' latest sheets. They are as on 29 December 2026.
+- **`PROJECTS/` folder.** The developers' original files stay on the local computer. The folder is listed in `.gitignore` and is not part of the build. Keep it out of the repository and off the host.
+- **No stock photos.** Every photo on the site is a project's own picture. On Home, About and Contact each one carries a small tag with the project's name and place (`src/components/ProjectPhoto.jsx`).
+  - The Palace Gold, JP Connect and Vihang have no pictures in `PROJECTS/`, so they show a dark panel with their key facts. Kalpataru Srishti and JP North Garden City show the developer's newer project there, named as such. See the note above `earlierProjects` in `src/data/site.js`.
+- **Logo.** `src/components/Logo.jsx` draws the logo as a vector traced from the PNG in `Logo/`. It is used in the nav, footer, preloader and page transition. `public/` has `logo.svg`, `favicon.svg`, `apple-touch-icon.png` and `og-image.png`.
+- **Share image.** In `index.html`, change `og:image` to the full `https://` address once the domain is final.
+- **Fonts.** Inter and Inter Tight (SIL Open Font License) are served from `public/fonts/`, cut down to Latin letters plus the rupee sign. The large PropAngel lettering uses Gilroy Light and ExtraBold from `public/fonts/`. These are the two free weights from the designer, Radomir Tinkov (tinkov.info). His free EULA allows commercial use and use on websites through @font-face. Do not redistribute the font files separately.
 - **Credit.** The footer ends with "Designed by Voyager", which links to https://voyagerstudio.vercel.app/.
 - **Enquiry form.** The form has no backend. It builds a WhatsApp message to +91 84510 11999 and opens it in WhatsApp.
 - **Email.** The live site's contact page shows `proopangel@gmail.com`, which looks like a typo. This site uses `propangel@gmail.com`. Confirm which address is correct.

@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { TLink } from './Transition';
+import Logo from './Logo';
 import { company } from '../data/site';
 import { gsap, getLenis } from '../lib/gsap';
+import { isLite } from '../lib/device';
+import { toneBehind } from '../lib/tone';
 
 const links = [
   { to: '/', label: 'Home' },
@@ -15,13 +18,16 @@ export default function Nav() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [tone, setTone] = useState('light');
   const menu = useRef(null);
+  const brand = useRef(null);
 
   // hide on scroll down, show on scroll up
   useEffect(() => {
     let last = 0;
     const onScroll = () => {
       const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return; // ignore finger jitter
       setHidden(y > 160 && y > last);
       last = y;
     };
@@ -29,10 +35,37 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // the logo keeps its gold, in a deeper shade on light backgrounds
+  useEffect(() => {
+    // reading what is behind the logo makes the browser measure the page, so do it a few times a second at most
+    let timer = 0;
+    const check = () => {
+      if (timer) return;
+      timer = setTimeout(
+        () => {
+          timer = 0;
+          if (brand.current) setTone(toneBehind(brand.current.firstElementChild));
+        },
+        isLite() ? 260 : 90
+      );
+    };
+    check();
+    const settle = setTimeout(check, 700);
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(settle);
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, [pathname]);
+
   useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
     const lenis = getLenis();
+    document.documentElement.classList.toggle('is-locked', open);
     if (open) {
       lenis?.stop();
       gsap.fromTo(
@@ -45,24 +78,29 @@ export default function Nav() {
 
   return (
     <>
-      <header className={`nav ${hidden && !open ? 'nav--hidden' : ''} ${open ? 'nav--menu' : ''}`}>
-        <div className="nav__bar">
-          <TLink to="/" title="Home" className="logo" aria-label="PropAngel home">
-            <span className="logo__bold">Prop</span>
-            <span className="logo__slash" aria-hidden="true" />
-            <span className="logo__light">Angel</span>
-          </TLink>
-          <nav className="nav__links" aria-label="Main">
-            {links.map((l) => (
-              <TLink key={l.to} to={l.to} title={l.label} className={`nav__link ${pathname === l.to ? 'is-active' : ''}`}>
-                {l.label}
-              </TLink>
-            ))}
-          </nav>
-          <button className={`nav__burger ${open ? 'is-open' : ''}`} onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
-            <span />
-            <span />
-          </button>
+      <header>
+        {/* the logo has its own layer: the links' difference blend would turn the gold blue */}
+        <div className={`nav nav--brand ${hidden && !open ? 'nav--hidden' : ''}`}>
+          <div className="nav__bar" ref={brand}>
+            <TLink to="/" title="Home" className={`logo logo--${open ? 'light' : tone}`} aria-label="PropAngel home">
+              <Logo />
+            </TLink>
+          </div>
+        </div>
+        <div className={`nav nav--links ${hidden && !open ? 'nav--hidden' : ''} ${open ? 'nav--menu' : ''}`}>
+          <div className="nav__bar">
+            <nav className="nav__links" aria-label="Main">
+              {links.map((l) => (
+                <TLink key={l.to} to={l.to} title={l.label} className={`nav__link ${pathname === l.to ? 'is-active' : ''}`}>
+                  {l.label}
+                </TLink>
+              ))}
+            </nav>
+            <button className={`nav__burger ${open ? 'is-open' : ''}`} onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}>
+              <span />
+              <span />
+            </button>
+          </div>
         </div>
       </header>
 

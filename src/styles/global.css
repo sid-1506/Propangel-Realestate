@@ -16,6 +16,40 @@
   font-style: normal;
   font-display: swap;
 }
+/* Inter and Inter Tight (SIL Open Font License), served from this site and cut down to Latin letters, so a page
+   needs about 90 KB of fonts and no second server. The rupee sign has its own tiny files. */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-20B8, U+20BA-FFFF;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-rupee.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: 'Inter Tight';
+  src: url('/fonts/inter-tight.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-20B8, U+20BA-FFFF;
+}
+@font-face {
+  font-family: 'Inter Tight';
+  src: url('/fonts/inter-tight-rupee.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
 :root {
   --bg: #efeae2;
   --bg-2: #f7f4ef;
@@ -25,6 +59,8 @@
   --muted: #6f6a62;
   --line: rgba(20, 19, 17, 0.12);
   --gold: #b48a4e;
+  --logo: #d2ab63; /* the logo's own gold */
+  --logo-deep: #9c6f2c; /* same hue, readable on cream */
   --dark: #121110;
   --dark-2: #1c1b19;
   --on-dark: #efeae2;
@@ -336,6 +372,11 @@ ul {
   aspect-ratio: 4 / 5;
 }
 
+.brand {
+  display: block;
+  aspect-ratio: 3524 / 700;
+}
+
 /* ---------- curtain ---------- */
 /* first-load preloader: the night tower builds itself, then the camera flies into a lit window */
 .preloader {
@@ -358,53 +399,14 @@ ul {
 .preloader__mark {
   position: absolute;
   left: 50%;
-  bottom: 12vh;
+  bottom: 10vh;
   translate: -50% 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--brand);
-  font-size: 15px;
-  text-transform: uppercase;
-  color: var(--on-dark-muted);
+  color: var(--logo);
 }
-.preloader__mark b {
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: var(--on-dark);
-}
-.preloader__mark i {
-  width: 1px;
-  height: 18px;
-  background: currentColor;
-  transform: rotate(24deg);
-}
-.preloader__mark span {
-  font-weight: 300;
-  letter-spacing: 0.16em;
+.preloader__mark .brand {
+  width: 220px;
 }
 
-/* shared-image zoom into a project page */
-.zoomer {
-  position: fixed;
-  z-index: 190;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-  background: var(--dark);
-  will-change: top, left, width, height;
-}
-.zoomer img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.zoomer__shade {
-  position: absolute;
-  inset: 0;
-  /* same shade as the project hero, so the overlay and the real page match */
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.6));
-}
 .curtain {
   position: fixed;
   inset: 0;
@@ -416,10 +418,8 @@ ul {
   pointer-events: none;
 }
 .curtain__mark {
-  font-family: var(--display);
-  font-weight: 300;
-  font-size: clamp(28px, 4vw, 56px);
-  letter-spacing: -0.04em;
+  width: clamp(220px, 26vw, 380px);
+  color: var(--logo);
 }
 .curtain__label {
   position: absolute;
@@ -441,9 +441,20 @@ ul {
   z-index: 100;
   padding: 30px var(--pad) 0;
   color: #fff;
+  transition: transform 0.7s var(--ease);
+  pointer-events: none;
+}
+.nav--links {
   /* white text inverted against whatever is underneath: light on dark photos, dark on cream */
   mix-blend-mode: difference;
-  transition: transform 0.7s var(--ease);
+}
+.nav--links .nav__bar {
+  justify-content: flex-end;
+}
+.nav--brand {
+  z-index: 101;
+}
+.nav--brand .nav__bar {
   pointer-events: none;
 }
 .nav--hidden {
@@ -464,28 +475,22 @@ ul {
   gap: 20px;
 }
 .logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--brand);
-  font-size: 21px;
-  line-height: 1;
-  text-transform: uppercase;
+  display: block;
+  pointer-events: auto;
+  transition: color 0.4s;
 }
-.logo__bold {
-  font-weight: 800;
-  letter-spacing: 0.06em;
+.logo .brand {
+  height: 48px;
 }
-.logo__slash {
-  width: 1px;
-  height: 26px;
-  background: currentColor;
-  transform: rotate(24deg);
-  opacity: 0.85;
+.logo--dark,
+.logo--photo {
+  color: var(--logo);
 }
-.logo__light {
-  font-weight: 300;
-  letter-spacing: 0.16em;
+.logo--photo .brand {
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.45));
+}
+.logo--light {
+  color: var(--logo-deep);
 }
 .nav__links {
   display: flex;
@@ -607,149 +612,6 @@ ul {
 /* =========================================================
    HOME
    ========================================================= */
-.hero {
-  position: relative;
-  height: 100vh;
-  height: 100svh;
-  min-height: 640px;
-  overflow: hidden;
-  /* ends exactly on the page colour so the hero melts into the next section */
-  background: linear-gradient(180deg, #f7f4ef 0%, var(--bg) 100%);
-}
-.hero__inner {
-  position: relative;
-  height: 100%;
-  max-width: var(--max);
-  margin-inline: auto;
-  padding: 120px var(--pad) 40px;
-}
-.hero__tag {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  font-family: var(--brand);
-  font-weight: 300;
-  font-size: clamp(20px, 3vw, 48px);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  color: var(--ink-2);
-}
-.hero__word {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-  margin-top: 1vh;
-  overflow: hidden;
-  padding-block: 0.04em;
-  /* same display face as voyagerstudio.vercel.app: SF Pro Display on Apple, Inter elsewhere */
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Helvetica Neue', Arial, sans-serif;
-  font-weight: 400;
-  font-size: clamp(52px, 13.6vw, 216px);
-  line-height: 0.92;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-.hero__word span {
-  display: inline-block;
-}
-.hero__wordwrap {
-  position: relative;
-  z-index: 1;
-}
-.hero__stage {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  pointer-events: none;
-}
-.hero__depth {
-  position: relative;
-  display: flex;
-  justify-content: center;
-}
-.hero__building {
-  position: relative;
-  display: block;
-  height: min(70vh, 74vw);
-  width: auto;
-  max-width: none;
-  transform-origin: 50% 100%;
-  /* soft contact shadow so the tower sits in front of the name, not on it */
-  filter: drop-shadow(0 30px 40px rgba(60, 40, 20, 0.18));
-  user-select: none;
-}
-.hero__shadow {
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -4%;
-  height: 22%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(120, 90, 55, 0.22), rgba(120, 90, 55, 0));
-  filter: blur(10px);
-}
-.hero__glow {
-  position: absolute;
-  z-index: 0;
-  left: 50%;
-  bottom: 4%;
-  width: 70vw;
-  height: 62vh;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(216, 190, 150, 0.45), rgba(216, 190, 150, 0));
-  pointer-events: none;
-}
-.hero__side {
-  position: absolute;
-  z-index: 3;
-  bottom: clamp(28px, 6vh, 64px);
-  max-width: 300px;
-}
-.hero__side p {
-  font-size: 15px;
-  color: var(--ink-2);
-  margin-bottom: 20px;
-}
-.hero__side--left {
-  left: var(--pad);
-}
-.hero__side--right {
-  right: var(--pad);
-  max-width: none;
-  white-space: nowrap;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 18px;
-}
-.hero__tagin {
-  display: inline-block;
-}
-.hero__facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px 0;
-  list-style: none;
-  font-size: 14px;
-  color: var(--ink-2);
-}
-.hero__facts li + li::before {
-  content: '';
-  display: inline-block;
-  width: 1px;
-  height: 0.9em;
-  margin: 0 14px;
-  vertical-align: -0.1em;
-  background: currentColor;
-  opacity: 0.35;
-}
-
 /* intro */
 .intro__grid {
   display: grid;
@@ -931,12 +793,6 @@ ul {
   border-bottom: 1px solid var(--line);
   padding-bottom: 16px;
 }
-.fcard__index {
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
 .fcard__meta h3 {
   font-family: var(--display);
   font-weight: 400;
@@ -948,22 +804,6 @@ ul {
   margin-top: 4px;
   font-size: 14px;
   color: var(--muted);
-}
-.fcard__type {
-  font-family: var(--display);
-  font-style: italic;
-  font-size: 15px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.fcard__arrow {
-  display: inline-grid;
-  margin-left: 10px;
-  vertical-align: -2px;
-  transition: transform 0.6s var(--ease);
-}
-.fcard:hover .fcard__arrow {
-  transform: rotate(45deg);
 }
 .fcard--end {
   aspect-ratio: 4 / 5;
@@ -1220,14 +1060,16 @@ ul {
   transform: scale(0.6);
   z-index: 3;
 }
-.services__float img {
+.services__float > span {
   position: absolute;
   inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.services__float img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.35s;
 }
 
 /* marquee */
@@ -1281,6 +1123,11 @@ ul {
 .band--short {
   height: 80vh;
 }
+/* the headline here runs across the building, so the whole picture is toned down */
+.band.band--short .band__frame::after {
+  inset: -1px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.68));
+}
 .band__frame {
   position: absolute;
   inset: 0;
@@ -1302,7 +1149,7 @@ ul {
 .band__copy {
   position: relative;
   z-index: 1;
-  padding-bottom: 10vh;
+  padding-bottom: max(10vh, 118px);
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -1657,58 +1504,19 @@ ul {
 .phero__meta p {
   max-width: 440px;
 }
-.prow {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: clamp(32px, 6vw, 100px);
-  align-items: center;
-}
-.prow + .prow {
-  margin-top: clamp(90px, 12vw, 180px);
-}
-.prow--flip .frame--prow {
-  order: 2;
-}
-.frame--prow {
-  aspect-ratio: 5 / 6;
-  display: block;
-}
-.frame--prow img {
-  transition: transform 1.2s var(--ease);
-}
-.frame--prow:hover img {
-  transform: scale(1.04);
-}
-.prow__info {
-  display: flex;
-  flex-direction: column;
-}
-.prow__index {
-  font-size: 13px;
-  color: var(--muted);
-  letter-spacing: 0.1em;
-  margin-bottom: 20px;
-}
-.prow__loc {
-  margin-top: 16px;
-  font-size: 15px;
-  color: var(--muted);
-}
-.prow__tag {
-  margin-top: 6px;
-  font-family: var(--display);
-  font-size: 22px;
-  letter-spacing: -0.02em;
-}
-.prow .facts {
-  margin-top: 30px;
-}
 .more__grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 20px;
 }
+/* a panel without a picture does not need a picture's height on phones */
+@media (max-width: 560px) {
+  .more__grid .mcard__frame:has(.fpanel) {
+    aspect-ratio: 16 / 10;
+  }
+}
 .mcard__frame {
+  position: relative;
   aspect-ratio: 3 / 4;
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -1753,27 +1561,13 @@ ul {
 /* project detail */
 .dhero {
   position: relative;
-  height: 100vh;
-  min-height: 640px;
+  min-height: 74vh;
+  padding-top: 130px;
   overflow: hidden;
   color: #fff;
+  background: radial-gradient(90% 120% at 88% 0%, rgba(210, 171, 99, 0.2), transparent 62%), var(--dark);
   display: flex;
   align-items: flex-end;
-}
-.dhero__frame {
-  position: absolute;
-  inset: 0;
-}
-.dhero__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.dhero__frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.6));
 }
 .dhero__content {
   position: relative;
@@ -1839,26 +1633,41 @@ ul {
 .gallery {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: 18px;
+  gap: 30px 18px;
+}
+.gallery figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.gallery .frame {
+  flex: 1;
+  min-height: 0;
+}
+.gallery figcaption {
+  padding-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
 }
 .gallery__item--0 {
   grid-column: 1 / 8;
+}
+.gallery__item--0 .frame {
+  flex: none;
   aspect-ratio: 16 / 11;
 }
 .gallery__item--1 {
   grid-column: 8 / 13;
-  aspect-ratio: auto;
 }
 .gallery__item--2 {
   grid-column: 1 / 6;
+}
+.gallery__item--2 .frame {
+  flex: none;
   aspect-ratio: 4 / 5;
 }
 .gallery__item--3 {
   grid-column: 6 / 13;
-  aspect-ratio: auto;
-}
-.gallery__note {
-  grid-column: 1 / -1;
 }
 .amenities {
   display: grid;
@@ -1975,58 +1784,6 @@ ul {
 }
 .enquire-band__inner .btn-row {
   margin: 0;
-}
-.next-project {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  height: 80vh;
-  overflow: hidden;
-  color: #fff;
-}
-.next-project__frame {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.next-project__frame img {
-  position: absolute;
-  inset: -12% 0;
-  width: 100%;
-  height: 124%;
-  object-fit: cover;
-  transition: filter 0.6s;
-}
-.next-project__frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.42);
-  transition: background 0.6s;
-}
-.next-project:hover .next-project__frame::after {
-  background: rgba(0, 0, 0, 0.25);
-}
-.next-project__copy {
-  position: relative;
-  z-index: 1;
-  padding-bottom: 8vh;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.next-project__copy > span:first-child {
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-.next-project__copy strong {
-  font-family: var(--display);
-  font-weight: 300;
-  font-size: clamp(56px, 10vw, 170px);
-  line-height: 0.92;
-  letter-spacing: -0.06em;
 }
 
 /* =========================================================
@@ -2187,6 +1944,14 @@ ul {
   flex-direction: column;
   gap: clamp(60px, 8vw, 110px);
 }
+.footer__logo {
+  display: inline-block;
+  margin-bottom: clamp(44px, 5vw, 72px);
+  color: var(--logo);
+}
+.footer__logo .brand {
+  width: clamp(230px, 24vw, 340px);
+}
 .footer__kicker {
   font-size: 14px;
   color: var(--on-dark-muted);
@@ -2240,20 +2005,15 @@ ul {
   color: #d9bf93;
 }
 .footer__word {
-  display: flex;
-  justify-content: center;
   overflow: hidden;
   margin-top: clamp(60px, 8vw, 120px);
-  padding-top: 0.06em;
-  font-family: var(--brand);
-  font-weight: 800;
-  font-size: clamp(48px, 14.6vw, 250px);
-  line-height: 0.9;
-  letter-spacing: -0.01em;
-  color: var(--on-dark);
+  padding: 0 var(--pad) clamp(28px, 4vw, 56px);
+  color: var(--logo);
 }
-.footer__word span {
-  display: inline-block;
+.footer__word .brand {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
 }
 .footer__legal {
   display: flex;
@@ -2326,54 +2086,13 @@ ul {
   .nav {
     padding-top: 18px;
   }
-  .logo {
-    font-size: 17px;
-    gap: 9px;
-  }
-  .logo__slash {
-    height: 22px;
-  }
-  .hero {
-    height: auto;
-    min-height: 0;
-  }
-  .hero__inner {
-    height: auto;
-    padding: 104px 0 0;
-  }
-  .hero__tag {
-    padding-inline: var(--pad);
-  }
-  .hero__word {
-    margin-top: 1.2vh;
-  }
-  .hero__stage {
-    position: relative;
-    inset: auto;
-    margin-top: -3.5vw;
-    overflow: hidden;
-  }
-  .hero__building {
-    width: 112vw;
-    height: auto;
-  }
-  .hero__side {
-    max-width: none;
-  }
-  .hero__side--left {
-    right: var(--pad);
-  }
-  .hero__side--left p {
-    display: none;
-  }
-  .hero__side--right {
-    display: none;
+  .logo .brand {
+    height: 37px;
   }
   .intro__grid,
   .spotlight__grid,
   .two-col,
   .glance__grid,
-  .prow,
   .contact-grid,
   .highlights,
   .vm {
@@ -2457,9 +2176,6 @@ ul {
   .row p {
     grid-column: 2;
   }
-  .prow--flip .frame--prow {
-    order: 0;
-  }
   .phero__tower {
     inset: 0 -30% 25% -30%;
     opacity: 0.85;
@@ -2473,11 +2189,11 @@ ul {
     justify-content: flex-end;
     gap: 10px;
   }
-  .gallery__item--0,
-  .gallery__item--1,
-  .gallery__item--2,
-  .gallery__item--3 {
+  .gallery figure {
     grid-column: 1 / -1;
+  }
+  .gallery figure .frame {
+    flex: none;
     aspect-ratio: 4 / 3;
   }
   .map {
@@ -2518,11 +2234,6 @@ ul {
 /* =========================================================
    SCROLL PERFORMANCE (same effects, less work per frame)
    ========================================================= */
-/* the hero tower (with its drop shadow) moves from the very first scroll: keep it on its own GPU layer
-   from the start, so the first touch of the screen doesn't stall while that large image is repainted */
-.hero__stage {
-  will-change: transform;
-}
 /* these glass panels sit on top of photos that move with scroll; the blur is recomputed every frame.
    On phones a smaller radius looks the same at that size and costs a fraction of the GPU time */
 @media (max-width: 899px), (pointer: coarse) {

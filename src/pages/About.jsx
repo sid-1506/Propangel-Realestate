@@ -1,8 +1,9 @@
 import { useRef } from 'react';
 import { PillButton, Eyebrow } from '../components/ui';
+import { ProjectPhoto, PhotoTag } from '../components/ProjectPhoto';
 import { usePageFX } from '../lib/usePageFX';
-import { pic } from '../lib/img';
 import { gsap, prefersReducedMotion, introTimeline } from '../lib/gsap';
+import { isLite } from '../lib/device';
 import { company, whyMumbai, compare, servicesAtAGlance, whatsapp } from '../data/site';
 
 export default function About() {
@@ -13,6 +14,7 @@ export default function About() {
     introTimeline()
       .from('.ahero__word', { yPercent: 105, duration: 1.4, ease: 'expo.out', stagger: 0.12 })
       .from('.ahero__note', { opacity: 0, y: 20, duration: 1, ease: 'power3.out' }, '-=0.8');
+    if (isLite()) return; // the rest follows the scroll position, which phones do without
 
     // drift the mask wrappers (not the words) so the mask never clips the letters
     gsap.to('.ahero__type > .mask:first-child', { xPercent: -8, ease: 'none', scrollTrigger: { trigger: '.ahero', start: 'top top', end: 'bottom top', scrub: true } });
@@ -42,7 +44,7 @@ export default function About() {
       {/* HERO */}
       <section className="ahero">
         <div className="ahero__frame">
-          <img className="ahero__img" {...pic('/images/mumbai-towers.jpg')} fetchPriority="high" alt="Mumbai high-rise skyline" />
+          <ProjectPhoto slug="sunteck-skypark" className="ahero__img" sizes="100vw" phoneSizes="80vw" priority />
         </div>
         <div className="ahero__type">
           <div className="mask">
@@ -56,6 +58,7 @@ export default function About() {
           Elevate your lifestyle, embrace our legacy. Redefining urban lifestyles with timeless elegance and world-class
           experiences.
         </p>
+        <PhotoTag slug="sunteck-skypark" />
       </section>
 
       {/* INTRO */}
@@ -127,18 +130,19 @@ export default function About() {
           {[
             {
               k: 'Our vision',
-              img: '/images/facade-curve.jpg',
+              photo: ['umiya-oasis', 'night'],
               t: 'To redefine urban living by creating iconic residential and commercial spaces that combine modern luxury, innovative technology, and sustainable design, delivering unparalleled experiences and enduring value to our residents and stakeholders.',
             },
             {
               k: 'Our mission',
-              img: '/images/facade-arc.jpg',
+              photo: ['prestige-garden-trails', 'pool'],
               t: 'To lead in building urban environments that blend modern luxury, green living, and Conscious Capitalism, generating enduring value and positive impact.',
             },
           ].map((v) => (
             <article key={v.k} className="vm__card">
               <div className="frame frame--vm">
-                <img data-parallax="10" {...pic(v.img, '(max-width: 899px) 100vw, 50vw')} alt="" loading="lazy" />
+                <ProjectPhoto slug={v.photo[0]} k={v.photo[1]} data-parallax="10" sizes="(max-width: 899px) 84vw, 55vw" />
+                <PhotoTag slug={v.photo[0]} className="ptag--top" />
               </div>
               <div className="vm__panel">
                 <Eyebrow>{v.k}</Eyebrow>
@@ -213,7 +217,8 @@ export default function About() {
             </ul>
           </div>
           <div className="frame frame--portrait" data-clip>
-            <img data-parallax="10" {...pic('/images/interior-lobby.jpg', '(max-width: 899px) 100vw, 50vw')} loading="lazy" alt="Premium residential lobby" />
+            <ProjectPhoto slug="forest-vista" k="lobby" data-parallax="10" sizes="(max-width: 899px) 150vw, 115vw" />
+            <PhotoTag slug="forest-vista" />
           </div>
         </div>
       </section>
