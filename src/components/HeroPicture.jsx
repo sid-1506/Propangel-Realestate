@@ -18,6 +18,7 @@ export default function HeroPicture({ slug, alt, phoneSizes = '64vw', sizes = '1
         width={hero[crop || 'd'].w}
         height={hero[crop || 'd'].h}
         alt={alt}
+        data-at={hero.m.at?.join(' ')}
         draggable="false"
         decoding={priority ? 'sync' : 'async'}
         loading={priority ? 'eager' : 'lazy'}

@@ -7,7 +7,7 @@ import { gsap, ScrollTrigger, prefersReducedMotion, introTimeline } from '../lib
 import { isLite } from '../lib/device';
 import { projects, company } from '../data/site';
 import { ProjectPhoto, FactPanel } from '../components/ProjectPhoto';
-import ProjectPage from './ProjectPage';
+import ProjectPage, { ProjectHead } from './ProjectPage';
 import NotFound from './NotFound';
 
 function Accordion({ groups }) {
@@ -52,6 +52,37 @@ export default function ProjectDetail() {
   return p.fresh ? <ProjectPage p={p} next={next} /> : <EarlierProject p={p} next={next} />;
 }
 
+/** The top of a project's page by itself, to measure where its picture will be before the page opens. */
+export function DetailHead({ slug }) {
+  const p = projects.find((x) => x.slug === slug && x.detail);
+  if (!p) return null;
+  return <div className={p.fresh ? 'page pp' : 'page page--detail'}>{p.fresh ? <ProjectHead p={p} /> : <EarlierHead p={p} />}</div>;
+}
+
+function EarlierHead({ p }) {
+  return (
+    <section className="dhero" data-zoom-to>
+      <div className="dhero__content container">
+        <TLink to="/projects" title="Projects" className="back-link">
+          ← All projects
+        </TLink>
+        <h1 className="dhero__title">
+          {p.name.split(' ').map((w, i) => (
+            <span className="mask" key={i}>
+              <span className="word">{w}</span>
+            </span>
+          ))}
+        </h1>
+        <div className="dhero__meta">
+          <span className="chip chip--glass">{p.type}</span>
+          <span className="chip chip--glass">{p.location}</span>
+          <span className="chip chip--glass">{p.tagline}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Page for the earlier projects in site.js. The only pictures it can show are those of a related newer project. */
 function EarlierProject({ p, next }) {
   const root = useRef(null);
@@ -68,25 +99,7 @@ function EarlierProject({ p, next }) {
 
   return (
     <div ref={root} className="page page--detail">
-      <section className="dhero">
-        <div className="dhero__content container">
-          <TLink to="/projects" title="Projects" className="back-link">
-            ← All projects
-          </TLink>
-          <h1 className="dhero__title">
-            {p.name.split(' ').map((w, i) => (
-              <span className="mask" key={i}>
-                <span className="word">{w}</span>
-              </span>
-            ))}
-          </h1>
-          <div className="dhero__meta">
-            <span className="chip chip--glass">{p.type}</span>
-            <span className="chip chip--glass">{p.location}</span>
-            <span className="chip chip--glass">{p.tagline}</span>
-          </div>
-        </div>
-      </section>
+      <EarlierHead p={p} />
 
       <section className="section">
         <div className="container">
@@ -225,7 +238,7 @@ function EarlierProject({ p, next }) {
 
       {next && (
         <TLink to={`/projects/${next.slug}`} title={next.name} className="container pp-next">
-          <span className="pp-next__pic">
+          <span className="pp-next__pic" data-zoom-from>
             {next.related ? <ProjectPhoto slug={next.related.slug} alt="" phoneSizes="64vw" sizes="50vw" /> : <FactPanel lines={next.panel} />}
           </span>
           <span className="pp-next__copy">

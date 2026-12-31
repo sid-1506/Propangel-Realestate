@@ -183,7 +183,7 @@ export default function Home() {
                 {fresh.map((p, i) =>
                   i % 3 !== c ? null : (
                     <TLink key={p.slug} to={`/projects/${p.slug}`} title={p.name} className="fcard" style={{ '--o': i }}>
-                      <div className="fcard__frame">
+                      <div className="fcard__frame" data-zoom-from>
                         <HeroPicture slug={p.slug} crop="m" className="fcard__img" phoneSizes="(max-width: 899px) 60vw, 31vw" alt={`${p.name}, ${p.location}`} />
                       </div>
                       <div className="fcard__meta">

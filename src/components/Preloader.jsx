@@ -87,7 +87,7 @@ function TowerPreloader() {
  */
 function FilmPreloader() {
   useEffect(() => {
-    if (window.introFilm) window.introFilm.then(liftIntro);
+    if (window.introFilm) window.introFilm.then(() => liftIntro());
     else liftIntro();
   }, []);
   return null;

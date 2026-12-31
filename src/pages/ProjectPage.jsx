@@ -7,6 +7,7 @@ import Lightbox from '../components/Lightbox';
 import { usePageFX } from '../lib/usePageFX';
 import { mediaOf, shot } from '../lib/media';
 import { prefersReducedMotion, introTimeline } from '../lib/gsap';
+import { isZooming } from '../lib/zoom';
 import { company, whatsapp } from '../data/site';
 
 const DownloadIcon = () => (
@@ -41,6 +42,59 @@ function MapCard({ p }) {
 /** Areas in the table carry their unit in the heading, so the figures stay on one line on a phone. */
 const figure = (area) => area?.replace(/ sq\.ft$/, '');
 
+/**
+ * The top of the page. It is also laid out by itself, out of sight, when a project zooms open from its card:
+ * that is how the card's picture knows where to land (see lib/zoom.js).
+ */
+export function ProjectHead({ p, actions }) {
+  const brochure = mediaOf(p.slug).files[0];
+  const askBrochure = whatsapp(`Hi PropAngel, please send me the brochure for ${p.name}.`);
+  return (
+    <header className="container pp-head">
+      <div className="pp-hero" data-zoom-to>
+        <HeroPicture slug={p.slug} alt={`${p.name} by ${p.developer}`} phoneSizes="64vw" sizes="(min-width: 1440px) 1330px, 94vw" priority />
+        <span className="hs__tag">Artist’s impression</span>
+      </div>
+      <div className="pp-head__in">
+        <TLink to="/projects" title="Projects" className="pp-back">
+          ← All projects
+        </TLink>
+        <h1 className="pp-title">{p.name}</h1>
+        <p className="pp-by">
+          by {p.developer} · {p.location}
+        </p>
+        <div className="pp-price">
+          <div>
+            <span>{p.from ? `Starting ${p.fromNote || 'price'}` : 'Price'}</span>
+            <b>{p.from || 'On request'}</b>
+          </div>
+          <div>
+            <span>Homes</span>
+            <b>{p.config}</b>
+          </div>
+        </div>
+        <div className="pp-actions" ref={actions}>
+          <PillButton href={p.enquire}>Enquire on WhatsApp</PillButton>
+          {brochure ? (
+            <a className="pp-dl" href={brochure.href} download>
+              <DownloadIcon /> Brochure <small>{brochure.size}</small>
+            </a>
+          ) : (
+            <a className="pp-dl" href={askBrochure} target="_blank" rel="noreferrer">
+              <DownloadIcon /> Ask for brochure
+            </a>
+          )}
+        </div>
+        <p className="pp-rera">
+          MahaRERA {p.reraNote || p.rera.join(' · ')}
+          <br />
+          PropAngel MahaRERA {company.rera}
+        </p>
+      </div>
+    </header>
+  );
+}
+
 /** Project page for the projects in data/projects.js. */
 export default function ProjectPage({ p, next }) {
   const root = useRef(null);
@@ -66,55 +120,14 @@ export default function ProjectPage({ p, next }) {
 
   usePageFX(root, () => {
     if (prefersReducedMotion()) return;
-    introTimeline()
-      .from('.pp-head__in > *', { opacity: 0, y: 22, duration: 0.8, ease: 'power3.out', stagger: 0.07 })
-      .from('.pp-hero', { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out' }, 0.05);
+    const tl = introTimeline().from('.pp-head__in > *', { opacity: 0, y: 22, duration: 0.8, ease: 'power3.out', stagger: 0.07 });
+    // opened from its card, the picture is already in place
+    if (!isZooming()) tl.from('.pp-hero', { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out' }, 0.05);
   });
 
   return (
     <div ref={root} className="page pp">
-      <header className="container pp-head">
-        <div className="pp-hero">
-          <HeroPicture slug={p.slug} alt={`${p.name} by ${p.developer}`} phoneSizes="64vw" sizes="(min-width: 1440px) 1330px, 94vw" priority />
-          <span className="hs__tag">Artist’s impression</span>
-        </div>
-        <div className="pp-head__in">
-          <TLink to="/projects" title="Projects" className="pp-back">
-            ← All projects
-          </TLink>
-          <h1 className="pp-title">{p.name}</h1>
-          <p className="pp-by">
-            by {p.developer} · {p.location}
-          </p>
-          <div className="pp-price">
-            <div>
-              <span>{p.from ? `Starting ${p.fromNote || 'price'}` : 'Price'}</span>
-              <b>{p.from || 'On request'}</b>
-            </div>
-            <div>
-              <span>Homes</span>
-              <b>{p.config}</b>
-            </div>
-          </div>
-          <div className="pp-actions" ref={actions}>
-            <PillButton href={p.enquire}>Enquire on WhatsApp</PillButton>
-            {brochure ? (
-              <a className="pp-dl" href={brochure.href} download>
-                <DownloadIcon /> Brochure <small>{brochure.size}</small>
-              </a>
-            ) : (
-              <a className="pp-dl" href={askBrochure} target="_blank" rel="noreferrer">
-                <DownloadIcon /> Ask for brochure
-              </a>
-            )}
-          </div>
-          <p className="pp-rera">
-            MahaRERA {p.reraNote || p.rera.join(' · ')}
-            <br />
-            PropAngel MahaRERA {company.rera}
-          </p>
-        </div>
-      </header>
+      <ProjectHead p={p} actions={actions} />
 
       <section className="container pp-sec">
         <dl className="pp-facts" data-stagger>
@@ -348,7 +361,7 @@ export default function ProjectPage({ p, next }) {
 
       {next && (
         <TLink to={`/projects/${next.slug}`} title={next.name} className="container pp-next">
-          <span className="pp-next__pic">{next.fresh && <HeroPicture slug={next.slug} alt="" phoneSizes="64vw" sizes="50vw" />}</span>
+          <span className="pp-next__pic" data-zoom-from>{next.fresh && <HeroPicture slug={next.slug} alt="" phoneSizes="64vw" sizes="50vw" />}</span>
           <span className="pp-next__copy">
             <small>Next project</small>
             <strong>{next.name}</strong>

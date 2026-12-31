@@ -597,6 +597,59 @@
   }
 }
 
+/* ---------- a project opening from its card (lib/zoom.js) ---------- */
+.zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 95; /* over the page, under the nav */
+  overflow: hidden;
+  touch-action: none;
+}
+.fcard,
+.pcard,
+.mcard,
+.pp-next {
+  -webkit-tap-highlight-color: transparent; /* the zoom itself answers the tap */
+}
+.zoom__back,
+.zoom__fill {
+  position: absolute;
+  inset: 0;
+}
+.zoom__back {
+  background: var(--bg);
+}
+.zoom__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #d9d2c6;
+  will-change: transform;
+}
+.zoom__frame > .zoom__layer {
+  position: absolute;
+  inset: 0 auto auto 0;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+.zoom__frame > .zoom__print {
+  border-radius: 0;
+  background: none;
+}
+.zoom-probe {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* ---------- project page ---------- */
 .pp {
   --gap: clamp(64px, 9vw, 132px);

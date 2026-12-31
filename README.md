@@ -35,6 +35,9 @@ npm run preview   # serve the build, http://localhost:4173
   - Phones still get a little parallax, in plain CSS (scroll-driven animations, near the top of `src/styles/projects.css`): pictures marked `data-parallax` drift slightly inside their frames and a project's main picture falls back a little. No script runs while scrolling. Browsers without scroll-driven animations show the pictures still.
   - The opening tower animation is a short film on phones (`public/intro/`, about 250 KB) instead of live 3D. It is a recording of `TowerScene.jsx`, so record it again if the tower changes. `scripts/first-paint.js` puts it into `index.html` and decides when to skip it.
   - `scripts/first-paint.js` also puts the first slide straight into `index.html`, so it shows before any JavaScript has loaded. Keep its class names in step with `HeroSlider.jsx` and `Nav.jsx`.
+- **Moving between pages.** `src/components/Transition.jsx`. A project's card zooms open: its picture grows into the main picture of the project's page (`src/lib/zoom.js`). Every other link plays the dark curtain.
+  - A link zooms when it holds a frame marked `data-zoom-from`. The place to grow into is marked `data-zoom-to` on the project's page.
+  - `hero.m.at` in `media.json` says where the portrait crop lies inside the wide one, so the building stays in one place while the zoom goes from one to the other. Leave it out when the two crops are different pictures, and they dissolve instead.
 - **Slideshow.** `src/components/HeroSlider.jsx`. It downloads and decodes the next photo before it moves.
 - **3D tower.** The tower is drawn from code in `src/components/TowerScene.jsx`. It is loaded only when needed and pauses when it is off-screen.
 - **Styles.** `src/styles/global.css` has the shared styles, with colour and spacing tokens at the top. `src/styles/projects.css` has the slideshow, project cards, project pages and picture viewer.

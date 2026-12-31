@@ -6,7 +6,7 @@ import { Arrow } from './ui';
 export default function ProjectCard({ p }) {
   return (
     <TLink to={`/projects/${p.slug}`} title={p.name} className="pcard">
-      <span className="pcard__frame">
+      <span className="pcard__frame" data-zoom-from>
         <HeroPicture slug={p.slug} alt={`${p.name} by ${p.developer}`} phoneSizes="64vw" sizes="(min-width: 1440px) 660px, 47vw" />
       </span>
       <div className="pcard__top">

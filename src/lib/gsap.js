@@ -52,10 +52,16 @@ let introGate =
 /** Resolves when the first-load screen has gone (straight away on later pages). */
 export const afterIntro = () => introGate ?? Promise.resolve();
 
-export function liftIntro() {
-  releaseIntro?.();
+/** Lets the intros play. `delay` is how long they wait after that, when the usual pause does not suit. */
+export function liftIntro(delay) {
+  releaseIntro?.(delay);
   releaseIntro = null;
   introGate = null;
+}
+
+/** Closes the gate again: the next page's intro waits for liftIntro() (used while a project zooms open). */
+export function holdIntro() {
+  introGate ??= new Promise((r) => (releaseIntro = r));
 }
 
 /** Page intro timeline: normal 0.9s delay after a page change, or starts as the preloader lifts. */
@@ -64,7 +70,7 @@ export function introTimeline(vars = {}) {
   if (introGate) {
     tl.pause();
     // skip timelines whose page was already torn down (e.g. React StrictMode's double mount)
-    introGate.then(() => tl.parent && tl.delay(isLite() ? 0.05 : 0.35).restart(true));
+    introGate.then((delay) => tl.parent && tl.delay(delay ?? (isLite() ? 0.05 : 0.35)).restart(true));
   }
   return tl;
 }

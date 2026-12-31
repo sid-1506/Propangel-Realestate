@@ -91,7 +91,7 @@ export default function Projects() {
               const link = p.detail ? { to: `/projects/${p.slug}`, title: p.name } : { href: p.enquire, target: '_blank', rel: 'noreferrer' };
               return (
                 <Card key={p.slug} className="mcard" {...link}>
-                  <div className="mcard__frame">
+                  <div className="mcard__frame" data-zoom-from>
                     {p.related ? (
                       <>
                         <ProjectPhoto slug={p.related.slug} crop="m" phoneSizes="(max-width: 560px) 64vw, (max-width: 1100px) 50vw, 25vw" />

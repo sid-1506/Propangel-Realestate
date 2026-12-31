@@ -3,6 +3,8 @@ import media from '../data/media.json';
 /*
  * Everything a project page can show, generated from the developers' files:
  *   media[slug] = { hero, gallery: [], plans: [], files: [] }
+ * hero.m.at, when the two hero crops come from one picture, is where the portrait crop lies in the wide one
+ * ([x, y, width, height] as parts of the wide picture; it may stick out). lib/zoom.js lines them up with it.
  * Each picture has a key, its size, the widths that exist on disk and a caption.
  */
 export const mediaOf = (slug) => media[slug] || { hero: null, gallery: [], plans: [], files: [] };
