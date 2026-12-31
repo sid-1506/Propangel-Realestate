@@ -1,14 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { newProjects } from '../src/data/projects.js';
 import { MARK, WORD } from '../src/data/logo-paths.js';
+import { intro } from '../src/data/intro.js';
 
 /*
  * Vite plugin: puts the opening film and the landing page's first screen straight into index.html.
  *
  * The film is the tower intro that computers draw live in 3D (Preloader.jsx), recorded for phones: the video
  * hardware plays it, so it stays smooth while the page loads underneath. It is skipped for visitors who prefer
- * reduced motion, on slow connections, and when the phone will not play it by itself (low power mode).
- * The two recordings are in public/intro/. If TowerScene.jsx changes, they have to be recorded again.
+ * reduced motion, on slow connections, and when the phone will not play it by itself (low power mode). If the
+ * connection cannot keep up half-way, it gives way to the site at once.
+ * The two recordings are in public/intro/. They show the projects' names, so record them again with
+ * scripts/intro-film/record.mjs whenever the tower, its timing (src/data/intro.js) or the list of projects changes.
  *
  * On a phone the photo, name and price of the first project then show as soon as the HTML and CSS are in,
  * without waiting for the JavaScript (seconds on a slow phone). React replaces this markup with the same
@@ -21,7 +24,10 @@ import { MARK, WORD } from '../src/data/logo-paths.js';
 const PHONE = '(max-width: 899px)';
 const LITE = '(max-width: 899px), (pointer: coarse)';
 const START_MS = 2500; // film not running by then (slow line): open the site without it
-const STUCK_MS = 5000; // film is 2.75s long: if it stalls half-way, open the site anyway
+const BUILD_S = 1 / intro.speed; // the tower builds, then the pause, then the camera flies in
+const MARK_S = BUILD_S + intro.pause; // the logo leaves as the camera sets off
+const STUCK_MS = Math.round((MARK_S + intro.fly) * 1000) + 2200; // if the film stalls half-way, open the site anyway
+const STALL_MS = 150; // the film runs dry for longer than this (weak signal): open the site instead of stuttering
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 export function firstPaint() {
@@ -80,7 +86,7 @@ export function firstPaint() {
     </div>`;
 
       // window.introFilm resolves as the film gives way to the page; Preloader.jsx waits for it
-      const film = `<div class="preloader film" id="film" aria-hidden="true">
+      const film = `<div class="preloader film" id="film" style="--mark-at:${MARK_S.toFixed(2)}s" aria-hidden="true">
       <video class="film__video" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
       <span class="preloader__mark">${logo}</span>
     </div>
@@ -88,11 +94,12 @@ export function firstPaint() {
       (function (d) {
         var html = d.documentElement, film = d.getElementById('film'), video = film.firstElementChild;
         if (!html.classList.contains('has-film')) return film.remove();
-        var bar = d.querySelector('meta[name="theme-color"]'), page = bar.content, timer, done;
+        var bar = d.querySelector('meta[name="theme-color"]'), page = bar.content, timer, stall, done;
         window.introFilm = new Promise(function (r) { done = r; });
         function end() {
           if (!done) return;
           clearTimeout(timer);
+          clearTimeout(stall);
           bar.content = page;
           film.classList.add('is-over');
           done();
@@ -102,11 +109,16 @@ export function firstPaint() {
         bar.content = '#111111';
         timer = setTimeout(end, ${START_MS});
         video.addEventListener('playing', function () {
-          if (!done) return;
+          clearTimeout(stall);
+          if (!done || film.classList.contains('is-playing')) return;
           clearTimeout(timer);
           timer = setTimeout(end, ${STUCK_MS});
           film.classList.add('is-playing');
-        }, { once: true });
+        });
+        video.addEventListener('waiting', function () {
+          clearTimeout(stall);
+          if (done && film.classList.contains('is-playing')) stall = setTimeout(end, ${STALL_MS});
+        });
         video.addEventListener('ended', end);
         video.addEventListener('error', end);
         video.src = '/intro/tower-' + (matchMedia('(max-aspect-ratio: 5/8)').matches ? 'tall' : 'wide') + '.mp4';

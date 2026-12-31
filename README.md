@@ -32,7 +32,8 @@ npm run preview   # serve the build, http://localhost:4173
   - `data-reveal`, `data-parallax`, `data-clip`, `data-fade`, `data-stagger`
   - `data-scrub-words`, `data-count`, `data-line`
 - **Phones.** `src/lib/device.js` decides once per visit whether a screen gets the light version: no 3D, no scroll-linked effects, only opacity and transform animations.
-  - The opening tower animation is a short film on phones (`public/intro/`, about 250 KB) instead of live 3D. It is a recording of `TowerScene.jsx`, so record it again if the tower changes. `scripts/first-paint.js` puts it into `index.html` and decides when to skip it.
+  - The opening tower animation is a short film on phones (`public/intro/`) instead of live 3D. `scripts/first-paint.js` puts it into `index.html` and decides when to skip it.
+  - The film shows the projects' names in the tower's windows. Record it again with `node scripts/intro-film/record.mjs` (needs ffmpeg and Chrome) whenever the list of projects, `TowerScene.jsx` or the timing in `src/data/intro.js` changes. Otherwise phones keep showing the old names.
   - `scripts/first-paint.js` also puts the first slide straight into `index.html`, so it shows before any JavaScript has loaded. Keep its class names in step with `HeroSlider.jsx` and `Nav.jsx`.
 - **Slideshow.** `src/components/HeroSlider.jsx`. It downloads and decodes the next photo before it moves.
 - **3D tower.** The tower is drawn from code in `src/components/TowerScene.jsx`. It is loaded only when needed and pauses when it is off-screen.
