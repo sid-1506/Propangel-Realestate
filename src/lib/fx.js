@@ -107,13 +107,15 @@ export function initScrollFX(scope) {
   q('[data-parallax]').forEach((el) => {
     if (reduced) return;
     const amt = Number(el.dataset.parallax || 10);
+    // the frame is what crosses the screen; a <picture> around the image has no height of its own
+    const frame = el.parentElement.tagName === 'PICTURE' ? el.parentElement.parentElement : el.parentElement;
     gsap.fromTo(
       el,
       { yPercent: -amt },
       {
         yPercent: amt,
         ease: 'none',
-        scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true },
+        scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true },
       }
     );
   });
@@ -156,7 +158,8 @@ export function initScrollFX(scope) {
 
 /**
  * The phone version. The same attributes get one gentle rise-and-fade each, played once by CSS on the
- * compositor. Nothing listens to scrolling, so nothing can hold a scroll frame up.
+ * compositor. Nothing listens to scrolling, so nothing can hold a scroll frame up. The little parallax that
+ * phones have is CSS as well: see "A little parallax for phones" in styles/projects.css.
  */
 function liteFX(root) {
   const reduced = prefersReducedMotion();

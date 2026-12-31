@@ -31,7 +31,8 @@ npm run preview   # serve the build, http://localhost:4173
 - **Scroll effects.** Effects are set with data attributes on elements and handled in `src/lib/fx.js`:
   - `data-reveal`, `data-parallax`, `data-clip`, `data-fade`, `data-stagger`
   - `data-scrub-words`, `data-count`, `data-line`
-- **Phones.** `src/lib/device.js` decides once per visit whether a screen gets the light version: no 3D, no scroll-linked effects, only opacity and transform animations.
+- **Phones.** `src/lib/device.js` decides once per visit whether a screen gets the light version: no 3D, no scroll-linked scripts, only opacity and transform animations.
+  - Phones still get a little parallax, in plain CSS (scroll-driven animations, near the top of `src/styles/projects.css`): pictures marked `data-parallax` drift slightly inside their frames and a project's main picture falls back a little. No script runs while scrolling. Browsers without scroll-driven animations show the pictures still.
   - The opening tower animation is a short film on phones (`public/intro/`, about 250 KB) instead of live 3D. It is a recording of `TowerScene.jsx`, so record it again if the tower changes. `scripts/first-paint.js` puts it into `index.html` and decides when to skip it.
   - `scripts/first-paint.js` also puts the first slide straight into `index.html`, so it shows before any JavaScript has loaded. Keep its class names in step with `HeroSlider.jsx` and `Nav.jsx`.
 - **Slideshow.** `src/components/HeroSlider.jsx`. It downloads and decodes the next photo before it moves.

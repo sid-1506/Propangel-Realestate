@@ -20,6 +20,98 @@
   transform: none;
   transition: opacity 0.6s ease-out var(--d, 0ms), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
 }
+/* a thin rule draws itself from the left instead */
+.fx[data-line] {
+  opacity: 1;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.fx-in[data-line] {
+  transform: none;
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/*
+ * A little parallax for phones, kept small on purpose.
+ * The browser moves the pictures straight from the scroll position (CSS scroll-driven animations of
+ * transform), so no script runs while the page scrolls and nothing can hold a scroll frame up.
+ * Browsers without it, and visitors who prefer reduced motion, see the pictures still.
+ *
+ * The frame is the timeline (--pic): while it crosses the screen its picture drifts from a little above
+ * to a little below its place, which reads as the picture moving slower than the page. The frames
+ * hide their overflow, so the timeline has to be named on the frame: view() inside it would watch the
+ * frame itself. Each picture is taller than its frame by more than it moves.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @media (max-width: 899px), (pointer: coarse) {
+      .frame,
+      .band,
+      .expand__frame {
+        view-timeline: --pic block;
+      }
+      .frame [data-parallax],
+      .band [data-parallax] {
+        animation: pic-drift linear both;
+        animation-timeline: --pic;
+      }
+      /* these two fill their frame exactly, so they are enlarged a touch to have room to move */
+      .expand__img,
+      .spotlight__img {
+        animation: pic-drift-zoom linear both;
+        animation-timeline: --pic;
+      }
+      /* the two big words on that picture rise at slightly different speeds */
+      .expand__text [data-speed] {
+        --lift: 9px;
+        animation: word-lift linear both;
+        animation-timeline: --pic;
+      }
+      .expand__text [data-speed='0.15'] {
+        --lift: 26px;
+      }
+    }
+
+    /* a project's main picture falls back a little as the page moves on (all screen sizes) */
+    .pp-hero {
+      view-timeline: --hero block;
+    }
+    .pp-hero img {
+      animation: pic-recede linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@keyframes pic-drift {
+  from {
+    transform: translate3d(0, -7%, 0);
+  }
+  to {
+    transform: translate3d(0, 7%, 0);
+  }
+}
+@keyframes pic-drift-zoom {
+  from {
+    transform: translate3d(0, -6%, 0) scale(1.14);
+  }
+  to {
+    transform: translate3d(0, 6%, 0) scale(1.14);
+  }
+}
+@keyframes word-lift {
+  from {
+    transform: translate3d(0, var(--lift), 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--lift) * -1), 0);
+  }
+}
+@keyframes pic-recede {
+  to {
+    transform: translate3d(0, 6%, 0) scale(1.12);
+  }
+}
 /* phones: sections below the first two screens are laid out just after the page is up, see prepareSections() */
 @media (max-width: 899px), (pointer: coarse) {
   main .page > section ~ section ~ section,
