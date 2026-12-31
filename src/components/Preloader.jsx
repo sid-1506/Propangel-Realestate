@@ -82,13 +82,16 @@ function TowerPreloader() {
 }
 
 /**
- * Phones skip the first-load screen: the photo of the first project is already in index.html
- * (see scripts/first-paint.js), and nothing should stand between a visitor and that.
+ * Phones play the same intro as a short film. It is part of index.html (see scripts/first-paint.js), so it
+ * starts before this code has even loaded; all that is left to do here is wait for it to finish.
  */
-function NoPreloader() {
-  useEffect(liftIntro, []);
+function FilmPreloader() {
+  useEffect(() => {
+    if (window.introFilm) window.introFilm.then(liftIntro);
+    else liftIntro();
+  }, []);
   return null;
 }
 
-const Preloader = isLite() ? NoPreloader : TowerPreloader;
+const Preloader = isLite() ? FilmPreloader : TowerPreloader;
 export default Preloader;

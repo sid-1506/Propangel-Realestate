@@ -406,6 +406,44 @@ ul {
 .preloader__mark .brand {
   width: 220px;
 }
+/* phones: the same intro as a recorded film, part of index.html (scripts/first-paint.js) */
+.film {
+  background: radial-gradient(60% 55% at 50% 45%, #202020 0%, #101010 70%);
+  touch-action: none;
+  transition: opacity 0.45s ease-out;
+}
+.film__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.15s linear;
+}
+.film.is-playing .film__video {
+  opacity: 1;
+}
+/* the logo leaves as the camera sets off, 1.7s into the film */
+.film.is-playing .preloader__mark {
+  animation: film-mark 0.3s 1.7s ease-in forwards;
+}
+.film.is-over {
+  opacity: 0;
+  pointer-events: none;
+}
+/* a phone held sideways: keep the logo clear of the tower */
+@media (max-height: 480px) {
+  .film .preloader__mark {
+    bottom: 3vh;
+  }
+}
+@keyframes film-mark {
+  to {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
 
 .curtain {
   position: fixed;

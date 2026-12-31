@@ -3,17 +3,25 @@ import { newProjects } from '../src/data/projects.js';
 import { MARK, WORD } from '../src/data/logo-paths.js';
 
 /*
- * Vite plugin: puts the landing page's first screen straight into index.html.
+ * Vite plugin: puts the opening film and the landing page's first screen straight into index.html.
+ *
+ * The film is the tower intro that computers draw live in 3D (Preloader.jsx), recorded for phones: the video
+ * hardware plays it, so it stays smooth while the page loads underneath. It is skipped for visitors who prefer
+ * reduced motion, on slow connections, and when the phone will not play it by itself (low power mode).
+ * The two recordings are in public/intro/. If TowerScene.jsx changes, they have to be recorded again.
  *
  * On a phone the photo, name and price of the first project then show as soon as the HTML and CSS are in,
  * without waiting for the JavaScript (seconds on a slow phone). React replaces this markup with the same
  * thing, so keep the class names in step with Nav.jsx and HeroSlider.jsx. Everything it shows is read
  * from projects.js and media.json: change the order there and this follows.
  *
- * It is only visible on "/" and on the screens that lib/device.js calls "lite".
+ * The film plays on every page and the first screen shows on "/", both only on the screens that lib/device.js
+ * calls "lite".
  */
 const PHONE = '(max-width: 899px)';
 const LITE = '(max-width: 899px), (pointer: coarse)';
+const START_MS = 2500; // film not running by then (slow line): open the site without it
+const STUCK_MS = 5000; // film is 2.75s long: if it stalls half-way, open the site anyway
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 export function firstPaint() {
@@ -27,8 +35,12 @@ export function firstPaint() {
 
       const head = `<script>
       (function (d) {
+        var lite = matchMedia('${LITE}').matches;
+        var net = navigator.connection || {};
+        if (lite && !matchMedia('(prefers-reduced-motion: reduce)').matches && !net.saveData && !/[23]g/.test(net.effectiveType))
+          d.documentElement.classList.add('has-film');
         if (location.pathname !== '/') return;
-        if (matchMedia('${LITE}').matches) d.documentElement.classList.add('boot-home');
+        if (lite) d.documentElement.classList.add('boot-home');
         [['${PHONE}', '64vw', '${set('m', 'avif')}'], ['(min-width: 899.02px)', '${desk}', '${set('d', 'avif')}']].forEach(function (v) {
           var l = d.createElement('link');
           l.rel = 'preload';
@@ -42,12 +54,13 @@ export function firstPaint() {
         });
       })(document);
     </script>
-    <style>.boot{display:none}.boot-home .boot{display:block}.boot .hs__slide{visibility:visible}</style>`;
+    <style>.film{display:none}.has-film .film{display:block}.boot{display:none}.boot-home .boot{display:block}.boot .hs__slide{visibility:visible}</style>`;
 
       const source = (k, ext, media, sizes) =>
         `<source ${media ? `media="${media}" ` : ''}type="image/${ext}" sizes="${sizes}" srcset="${set(k, ext)}">`;
+      const logo = `<svg class="brand" viewBox="302 436 3524 700"><g fill="currentColor" transform="translate(0 1504) scale(1 -1)"><path d="${MARK}"/><path d="${WORD}"/></g></svg>`;
       const shell = `<div class="boot" aria-hidden="true">
-      <div class="nav nav--brand"><div class="nav__bar"><a href="/" class="logo logo--light" tabindex="-1"><svg class="brand" viewBox="302 436 3524 700"><g fill="currentColor" transform="translate(0 1504) scale(1 -1)"><path d="${MARK}"/><path d="${WORD}"/></g></svg></a></div></div>
+      <div class="nav nav--brand"><div class="nav__bar"><a href="/" class="logo logo--light" tabindex="-1">${logo}</a></div></div>
       <div class="nav nav--links"><div class="nav__bar"><span class="nav__links"></span><span class="nav__burger"><span></span><span></span></span></div></div>
       <div class="hs">
         <div class="container hs__top"><p class="hs__title">Handpicked new homes in Mira Road</p></div>
@@ -66,7 +79,45 @@ export function firstPaint() {
       </div>
     </div>`;
 
-      return html.replace('</head>', `  ${head}\n  </head>`).replace('<div id="root"></div>', `<div id="root">${shell}</div>`);
+      // window.introFilm resolves as the film gives way to the page; Preloader.jsx waits for it
+      const film = `<div class="preloader film" id="film" aria-hidden="true">
+      <video class="film__video" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+      <span class="preloader__mark">${logo}</span>
+    </div>
+    <script>
+      (function (d) {
+        var html = d.documentElement, film = d.getElementById('film'), video = film.firstElementChild;
+        if (!html.classList.contains('has-film')) return film.remove();
+        var bar = d.querySelector('meta[name="theme-color"]'), page = bar.content, timer, done;
+        window.introFilm = new Promise(function (r) { done = r; });
+        function end() {
+          if (!done) return;
+          clearTimeout(timer);
+          bar.content = page;
+          film.classList.add('is-over');
+          done();
+          done = null;
+          setTimeout(function () { film.remove(); html.classList.remove('has-film'); }, 500);
+        }
+        bar.content = '#111111';
+        timer = setTimeout(end, ${START_MS});
+        video.addEventListener('playing', function () {
+          if (!done) return;
+          clearTimeout(timer);
+          timer = setTimeout(end, ${STUCK_MS});
+          film.classList.add('is-playing');
+        }, { once: true });
+        video.addEventListener('ended', end);
+        video.addEventListener('error', end);
+        video.src = '/intro/tower-' + (matchMedia('(max-aspect-ratio: 5/8)').matches ? 'tall' : 'wide') + '.mp4';
+        var started = video.play();
+        if (started) started.catch(end);
+      })(document);
+    </script>`;
+
+      return html
+        .replace('</head>', () => `  ${head}\n  </head>`)
+        .replace('<div id="root"></div>', () => `<div id="root">${shell}</div>\n    ${film}`);
     },
   };
 }
