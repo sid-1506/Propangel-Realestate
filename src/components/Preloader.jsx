@@ -2,21 +2,17 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Logo from './Logo';
 import { gsap, getLenis, liftIntro, prefersReducedMotion } from '../lib/gsap';
 import { isLite } from '../lib/device';
-import { intro } from '../data/intro';
-import { projects } from '../data/site';
 
 const TowerScene = lazy(() => import('./TowerScene'));
 const STILL = { current: 0 };
-const NAMES = projects.map((p) => p.name); // each one is written in a lit window of the tower
-const PAUSE_MS = intro.pause * 1000; // a beat after the last floor lands, before the camera moves
-const FLY_S = intro.fly; // then the camera dives into one lit window
+const PAUSE_MS = 250; // a beat after the last floor lands, before the camera moves
+const FLY_S = 1.05; // then the camera dives into one lit window
 const MAX_MS = 4200; // if the 3D scene can't load in time (slow connection), just open the site
 const BUILD_CAP_MS = 2600; // once the scene is up, the fly-in starts by this point even on a slow device
 
 /**
- * First-load screen: the night tower builds itself with the projects' names in its lit windows, then the
- * camera flies into one glowing window and the site opens out of that light (about 3.5 seconds in all).
- * Phones play a recording of this, so after any change here record it again: scripts/intro-film/record.mjs
+ * First-load screen: the night tower from the projects page builds itself, then the camera
+ * flies into one glowing window and the site opens out of that light (about 2 seconds in all).
  */
 function TowerPreloader() {
   const el = useRef(null);
@@ -63,7 +59,7 @@ function TowerPreloader() {
     };
   }, [gone, run]);
 
-  // timing at 60fps: build ~1.45s + pause 0.5s + fly-in 1.3s + fade ~0.3s = about 3.5s (numbers: data/intro.js)
+  // timing at 60fps: build ~1.45s + pause 0.25s + fly-in ~1.05s + fade ~0.3s = about 3s
   // the fly-in starts only once the last floor has landed
   const onBuilt = useCallback(() => setTimeout(() => run(true), PAUSE_MS), [run]);
   const onReady = useCallback(() => {
@@ -75,7 +71,7 @@ function TowerPreloader() {
   return (
     <div ref={el} className="preloader" aria-hidden="true">
       <Suspense fallback={null}>
-        <TowerScene progress={STILL} variant="night" className="preloader__tower" speed={intro.speed} distance={intro.distance} floors={intro.floors} names={NAMES} fly={fly} onReady={onReady} onBuilt={onBuilt} />
+        <TowerScene progress={STILL} variant="night" className="preloader__tower" speed={0.69} distance={40} fly={fly} onReady={onReady} onBuilt={onBuilt} />
       </Suspense>
       <span className="preloader__flash" />
       <span className="preloader__mark">

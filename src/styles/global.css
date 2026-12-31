@@ -424,26 +424,18 @@ ul {
 .film.is-playing .film__video {
   opacity: 1;
 }
-/* the logo leaves as the camera sets off (--mark-at is set in scripts/first-paint.js) */
+/* the logo leaves as the camera sets off, 1.7s into the film */
 .film.is-playing .preloader__mark {
-  animation: film-mark 0.3s var(--mark-at, 1.9s) ease-in forwards;
+  animation: film-mark 0.3s 1.7s ease-in forwards;
 }
 .film.is-over {
   opacity: 0;
   pointer-events: none;
 }
-/* short screens cut the film off above and below: keep the logo clear of the tower */
-@media (min-aspect-ratio: 11/20) and (max-aspect-ratio: 5/8) {
-  .film .preloader__mark {
-    bottom: 4.5vh;
-  }
-}
+/* a phone held sideways: keep the logo clear of the tower */
 @media (max-height: 480px) {
   .film .preloader__mark {
     bottom: 3vh;
-  }
-  .film .preloader__mark .brand {
-    width: 150px;
   }
 }
 @keyframes film-mark {
