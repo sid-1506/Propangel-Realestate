@@ -7,7 +7,8 @@ import { MARK, WORD } from '../src/data/logo-paths.js';
  *
  * The film is the tower intro that computers draw live in 3D (Preloader.jsx), recorded for phones: the video
  * hardware plays it, so it stays smooth while the page loads underneath. It is skipped for visitors who prefer
- * reduced motion, on slow connections, and when the phone will not play it by itself (low power mode).
+ * reduced motion, on slow connections, and when the phone will not play it by itself (low power mode). If the
+ * connection cannot keep up half-way, it gives way to the site at once.
  * The two recordings are in public/intro/. If TowerScene.jsx changes, they have to be recorded again.
  *
  * On a phone the photo, name and price of the first project then show as soon as the HTML and CSS are in,
@@ -22,6 +23,7 @@ const PHONE = '(max-width: 899px)';
 const LITE = '(max-width: 899px), (pointer: coarse)';
 const START_MS = 2500; // film not running by then (slow line): open the site without it
 const STUCK_MS = 5000; // film is 2.75s long: if it stalls half-way, open the site anyway
+const STALL_MS = 150; // the film runs dry for longer than this (weak signal): open the site instead of stuttering
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 export function firstPaint() {
@@ -88,11 +90,12 @@ export function firstPaint() {
       (function (d) {
         var html = d.documentElement, film = d.getElementById('film'), video = film.firstElementChild;
         if (!html.classList.contains('has-film')) return film.remove();
-        var bar = d.querySelector('meta[name="theme-color"]'), page = bar.content, timer, done;
+        var bar = d.querySelector('meta[name="theme-color"]'), page = bar.content, timer, stall, done;
         window.introFilm = new Promise(function (r) { done = r; });
         function end() {
           if (!done) return;
           clearTimeout(timer);
+          clearTimeout(stall);
           bar.content = page;
           film.classList.add('is-over');
           done();
@@ -102,11 +105,16 @@ export function firstPaint() {
         bar.content = '#111111';
         timer = setTimeout(end, ${START_MS});
         video.addEventListener('playing', function () {
-          if (!done) return;
+          clearTimeout(stall);
+          if (!done || film.classList.contains('is-playing')) return;
           clearTimeout(timer);
           timer = setTimeout(end, ${STUCK_MS});
           film.classList.add('is-playing');
-        }, { once: true });
+        });
+        video.addEventListener('waiting', function () {
+          clearTimeout(stall);
+          if (done && film.classList.contains('is-playing')) stall = setTimeout(end, ${STALL_MS});
+        });
         video.addEventListener('ended', end);
         video.addEventListener('error', end);
         video.src = '/intro/tower-' + (matchMedia('(max-aspect-ratio: 5/8)').matches ? 'tall' : 'wide') + '.mp4';
