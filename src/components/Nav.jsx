@@ -7,6 +7,9 @@ import { gsap, getLenis } from '../lib/gsap';
 import { isLite } from '../lib/device';
 import { toneBehind } from '../lib/tone';
 
+// within this distance of the top nothing on any page reaches the nav yet
+const TOP = 8;
+
 const links = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
@@ -18,17 +21,26 @@ export default function Nav() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [solid, setSolid] = useState(false);
   const [tone, setTone] = useState('light');
   const menu = useRef(null);
   const brand = useRef(null);
 
-  // hide on scroll down, show on scroll up
+  // hide on scroll down, show on scroll up. Away from the top the nav has a bar behind it, so the page's text
+  // never shows through; at the top it lies open on the page
   useEffect(() => {
     let last = 0;
     const onScroll = () => {
       const y = window.scrollY;
+      if (y <= TOP) {
+        setHidden(false);
+        setSolid(false);
+        last = y;
+        return;
+      }
       if (Math.abs(y - last) < 6) return; // ignore finger jitter
-      setHidden(y > 160 && y > last);
+      setHidden(y > last);
+      if (y < last) setSolid(true);
       last = y;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -76,18 +88,21 @@ export default function Nav() {
     } else lenis?.start();
   }, [open]);
 
+  const place = `${hidden && !open ? 'nav--hidden' : ''} ${solid && !open ? 'nav--solid' : ''}`;
+
   return (
     <>
       <header>
+        <div className={`nav nav--bar ${place}`} aria-hidden="true" />
         {/* the logo has its own layer: the links' difference blend would turn the gold blue */}
-        <div className={`nav nav--brand ${hidden && !open ? 'nav--hidden' : ''}`}>
+        <div className={`nav nav--brand ${place}`}>
           <div className="nav__bar" ref={brand}>
-            <TLink to="/" title="Home" className={`logo logo--${open ? 'light' : tone}`} aria-label="PropAngel home">
+            <TLink to="/" title="Home" className={`logo logo--${open || solid ? 'light' : tone}`} aria-label="PropAngel home">
               <Logo />
             </TLink>
           </div>
         </div>
-        <div className={`nav nav--links ${hidden && !open ? 'nav--hidden' : ''} ${open ? 'nav--menu' : ''}`}>
+        <div className={`nav nav--links ${place} ${open ? 'nav--menu' : ''}`}>
           <div className="nav__bar">
             <nav className="nav__links" aria-label="Main">
               {links.map((l) => (
