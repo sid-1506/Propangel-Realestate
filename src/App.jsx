@@ -5,6 +5,7 @@ import { TransitionProvider } from './components/Transition';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
 import Home from './pages/Home';
+import { has3D } from './data/models';
 
 // the landing page comes first; the others are fetched quietly once it is up, so they open at once
 const load = {
@@ -18,6 +19,8 @@ const Projects = lazy(load.Projects);
 const Contact = lazy(load.Contact);
 const About = lazy(load.About);
 const NotFound = lazy(() => import('./pages/NotFound'));
+// a project's 3D model brings the 3D library with it, so it is fetched only when somebody asks for it
+const Project3D = lazy(() => import('./pages/Project3D'));
 
 const titles = {
   '/': 'PropAngel | Premium Real Estate in Mira Road, Mumbai',
@@ -40,12 +43,19 @@ function Pages() {
           <Route path="/about" element={<About />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/:slug" element={<ProjectDetail />} />
+          <Route path="/projects/:slug/3d" element={<Project3D />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
     </main>
   );
+}
+
+/** A project's 3D view fills the screen, so it has no footer under it. */
+function Foot() {
+  const [, slug] = useLocation().pathname.match(/^\/projects\/([^/]+)\/3d\/?$/) || [];
+  return has3D(slug) ? null : <Footer />;
 }
 
 export default function App() {
@@ -60,7 +70,7 @@ export default function App() {
       <TransitionProvider>
         <Nav />
         <Pages />
-        <Footer />
+        <Foot />
       </TransitionProvider>
     </BrowserRouter>
   );

@@ -1,11 +1,12 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { PillButton } from './ui';
+import { CubeIcon, PillButton } from './ui';
 import { TLink } from './Transition';
 import HeroPicture from './HeroPicture';
 import { mediaOf } from '../lib/media';
 import { afterIntro, prefersReducedMotion } from '../lib/gsap';
 import { isLite } from '../lib/device';
 import { company } from '../data/site';
+import { has3D, warm3D } from '../data/models';
 
 /*
  * The landing slideshow.
@@ -268,6 +269,11 @@ export default function HeroSlider({ items }) {
   }, [freeze, hold, place, slideTo]);
 
   const p = items[index];
+  const in3D = has3D(p.slug);
+  // the 3D page is fetched as soon as its button shows, so a tap opens it without a wait
+  useEffect(() => {
+    if (in3D) warm3D(p.slug);
+  }, [in3D, p.slug]);
   const strip = useMemo(
     () => items.map((it, i) => <Slide key={it.slug} p={it} i={i} show={shown.has(i)} active={i === index} setRef={setRef} />),
     [items, shown, index, setRef]
@@ -291,6 +297,12 @@ export default function HeroSlider({ items }) {
         >
           {strip}
           <span className="hs__tag">Artist’s impression</span>
+          {in3D && (
+            <TLink to={`/projects/${p.slug}/3d`} title={`${p.name} in 3D`} className="hs__3d hs__3d--tab" draggable="false">
+              <CubeIcon />
+              View in 3D
+            </TLink>
+          )}
         </div>
 
         <div className="hs__card" onFocus={(e) => e.target.matches(':focus-visible') && hold('focus', true)} onBlur={() => hold('focus', false)}>
@@ -326,6 +338,13 @@ export default function HeroSlider({ items }) {
             <PillButton to={`/projects/${p.slug}`} title={p.name}>
               View project
             </PillButton>
+            {in3D && (
+              <TLink to={`/projects/${p.slug}/3d`} title={`${p.name} in 3D`} className="hs__3d hs__3d--pill" aria-label={`View ${p.name} in 3D`}>
+                <CubeIcon />
+                <span>3D</span>
+                <em>View in 3D</em>
+              </TLink>
+            )}
             <div className="hs__ctrl">
               <button onClick={() => step(-1)} aria-label="Previous project">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>

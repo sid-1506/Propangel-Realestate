@@ -6,6 +6,12 @@ export const Arrow = ({ dir = 'up-right' }) => (
   </svg>
 );
 
+export const CubeIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 3 4.5 7.2v9.1L12 21l7.5-4.7V7.2zM4.5 7.2 12 11.6l7.5-4.4M12 11.6V21" />
+  </svg>
+);
+
 /** Pill button with a round arrow badge. Internal routes use the page transition. */
 export function PillButton({ to, href, children, variant = 'dark', title, ...rest }) {
   const cls = `pill pill--${variant}`;

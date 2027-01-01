@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PillButton, Eyebrow, WhatsAppIcon } from '../components/ui';
+import { CubeIcon, PillButton, Eyebrow, WhatsAppIcon } from '../components/ui';
+import { has3D, warm3D } from '../data/models';
 import { TLink } from '../components/Transition';
 import HeroPicture from '../components/HeroPicture';
 import Rail from '../components/Rail';
@@ -54,6 +55,12 @@ export function ProjectHead({ p, actions }) {
       <div className="pp-hero" data-zoom-to>
         <HeroPicture slug={p.slug} alt={`${p.name} by ${p.developer}`} phoneSizes="64vw" sizes="(min-width: 1440px) 1330px, 94vw" priority />
         <span className="hs__tag">Artist’s impression</span>
+        {has3D(p.slug) && (
+          <TLink to={`/projects/${p.slug}/3d`} title={`${p.name} in 3D`} className="hs__3d hs__3d--tab" onPointerDown={() => warm3D(p.slug)}>
+            <CubeIcon />
+            View in 3D
+          </TLink>
+        )}
       </div>
       <div className="pp-head__in">
         <TLink to="/projects" title="Projects" className="pp-back">

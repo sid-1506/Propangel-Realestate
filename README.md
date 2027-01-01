@@ -20,6 +20,7 @@ npm run preview   # serve the build, http://localhost:4173
 | `/about` | Story, MahaRERA section, vision and mission, why Mumbai, how we compare, services, founder |
 | `/projects` | 3D night tower hero, the current projects, the rest of the portfolio |
 | `/projects/:slug` | One page per project: gallery, homes and prices, floor plans, amenities, what's nearby, address and map, brochure downloads. The earlier projects (`the-palace-gold`, `jp-connect`, `kalpataru-srishti`, `jp-north-garden-city`) keep their simpler page |
+| `/projects/:slug/3d` | A project as a 3D model that can be turned, zoomed and moved. Only for the projects listed in `src/data/models.js` (Umiya Oasis so far); any other address shows the "not found" page |
 | `/contact` | Office details, enquiry form, map |
 
 ## Where things live
@@ -40,6 +41,10 @@ npm run preview   # serve the build, http://localhost:4173
   - `hero.m.at` in `media.json` says where the portrait crop lies inside the wide one, so the building stays in one place while the zoom goes from one to the other. Leave it out when the two crops are different pictures, and they dissolve instead.
 - **Slideshow.** `src/components/HeroSlider.jsx`. It downloads and decodes the next photo before it moves.
 - **3D tower.** The tower is drawn from code in `src/components/TowerScene.jsx`. It is loaded only when needed and pauses when it is off-screen.
+- **A project in 3D.** `src/pages/Project3D.jsx` is the page, `src/three/Viewer.js` shows a model, and each model is one file in `src/three/` that draws the project from its developer's plans (`umiya-oasis.js`). The 3D library is downloaded only when somebody opens such a page.
+  - To add a project: write its model file (what it must export is what `umiya-oasis.js` exports) and list it in `src/data/models.js`. The "View in 3D" button then appears by itself on that project's slide and on its page.
+  - `umiya-oasis.js` says at the top which drawing each measure comes from. The floor height is not in the developer's papers and is an assumption; nothing else is invented, and no neighbouring buildings are drawn.
+  - Phones: the whole model is one mesh and the ground one picture (two draw calls a frame), shadows are worked out once, and a frame is drawn only while the camera moves. If frames get slow the moving picture is drawn with fewer pixels and sharpened when it rests.
 - **Styles.** `src/styles/global.css` has the shared styles, with colour and spacing tokens at the top. `src/styles/projects.css` has the slideshow, project cards, project pages and picture viewer.
 
 ## Before going live
