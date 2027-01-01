@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { CubeIcon, PillButton } from './ui';
 import { TLink } from './Transition';
 import HeroPicture from './HeroPicture';
@@ -27,10 +28,10 @@ const still = prefersReducedMotion();
 const frameAt = (d) => `translate3d(${(d * 100).toFixed(3)}%, 0, 0)`;
 const photoAt = (d) => `translate3d(${(-d * DEPTH * 100).toFixed(3)}%, 0, 0)`;
 
-const Slide = memo(function Slide({ p, i, show, active, setRef }) {
+const Slide = memo(function Slide({ p, i, show, active, setRef, frameOf }) {
   return (
     <div className="hs__slide" ref={(el) => setRef(i, el)} inert={!active} style={{ backgroundColor: mediaOf(p.slug).hero.color }}>
-      <TLink to={`/projects/${p.slug}`} title={p.name} className="hs__photo" draggable="false" aria-label={`${p.name} by ${p.developer}, ${p.location}`}>
+      <TLink to={`/projects/${p.slug}`} title={p.name} className="hs__photo" draggable="false" aria-label={`${p.name} by ${p.developer}, ${p.location}`} frame={() => frameOf(i)}>
         {show && <HeroPicture slug={p.slug} alt="" sizes="(min-width: 1440px) 1400px, 96vw" priority={i === 0} loading="eager" />}
       </TLink>
     </div>
@@ -47,7 +48,7 @@ export default function HeroSlider({ items }) {
   const [index, setIndex] = useState(0);
   const [moved, setMoved] = useState(false); // the text fades in with every change, but not on arrival
   const [shown, setShown] = useState(() => new Set([0]));
-  const [holds, setHolds] = useState({ intro: true, off: false, hidden: false, drag: false, focus: false, user: still });
+  const [holds, setHolds] = useState({ intro: true, off: false, hidden: false, drag: false, focus: false, leaving: false, user: still });
   const paused = Object.values(holds).some(Boolean);
   const hold = useCallback((k, v) => setHolds((h) => (h[k] === v ? h : { ...h, [k]: v })), []);
   const setRef = useCallback((i, el) => (slides.current[i] = el), []);
@@ -159,6 +160,25 @@ export default function HeroSlider({ items }) {
       if (alive.current) slideTo(now + by, isLite() ? 900 : 1250, GLIDE);
     },
     [offset, ready, slideTo]
+  );
+
+  /**
+   * The picture of a project, for the zoom that opens its page. The strip is brought to rest on that project
+   * first and stays there, so the picture grows from where it lies, whole.
+   */
+  const frameOf = useCallback(
+    (i) => {
+      freeze();
+      const at = Math.round(pos.current);
+      place(at + offset(i, at));
+      // at once, so that the card is already fading when the picture starts to move
+      flushSync(() => {
+        setIndex(i);
+        hold('leaving', true);
+      });
+      return slides.current[i]?.firstElementChild;
+    },
+    [freeze, hold, offset, place]
   );
 
   useLayoutEffect(() => {
@@ -275,12 +295,12 @@ export default function HeroSlider({ items }) {
     if (in3D) warm3D(p.slug);
   }, [in3D, p.slug]);
   const strip = useMemo(
-    () => items.map((it, i) => <Slide key={it.slug} p={it} i={i} show={shown.has(i)} active={i === index} setRef={setRef} />),
-    [items, shown, index, setRef]
+    () => items.map((it, i) => <Slide key={it.slug} p={it} i={i} show={shown.has(i)} active={i === index} setRef={setRef} frameOf={frameOf} />),
+    [items, shown, index, setRef, frameOf]
   );
 
   return (
-    <section className="hs" aria-roledescription="carousel" aria-label="Our projects">
+    <section className={`hs ${holds.leaving ? 'is-leaving' : ''}`} aria-roledescription="carousel" aria-label="Our projects">
       <div className="container hs__top">
         <h1 className="hs__title">Handpicked new homes in Mira Road</h1>
         <p className="hs__kicker">{n} projects · Site visits with PropAngel</p>
@@ -290,6 +310,7 @@ export default function HeroSlider({ items }) {
         <div
           className="hs__stage"
           ref={stage}
+          data-zoom-round
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight') step(1);
             if (e.key === 'ArrowLeft') step(-1);
@@ -335,7 +356,7 @@ export default function HeroSlider({ items }) {
           </div>
 
           <div className="hs__actions">
-            <PillButton to={`/projects/${p.slug}`} title={p.name}>
+            <PillButton to={`/projects/${p.slug}`} title={p.name} frame={() => frameOf(index)}>
               View project
             </PillButton>
             {in3D && (

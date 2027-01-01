@@ -7,7 +7,8 @@ import { isLite } from './device';
  * new page is being built underneath it. The frame is laid out once at its final size and scaled up to it; the
  * picture inside is scaled the opposite way at every step, so it never looks stretched.
  *
- * `data-zoom-from` marks the picture frame of a card, `data-zoom-to` the place it grows into.
+ * `data-zoom-from` marks the picture frame of a card, `data-zoom-to` the place it grows into. A picture that gets
+ * its round corners from a box around it (a slide of the landing slideshow) has that box marked `data-zoom-round`.
  */
 const STEPS = 48;
 const EASE = 'cubic-bezier(0.4, 0, 0.1, 1)';
@@ -207,7 +208,7 @@ export function startZoom(from, to) {
   if (toImg) print(to, F1, [0, 1], 0.7);
 
   // the corners keep their shape while the frame changes its own; skipped when nobody could tell
-  const r0 = parseFloat(getComputedStyle(from).borderTopLeftRadius) || 0;
+  const r0 = parseFloat(getComputedStyle(from.closest('[data-zoom-round]') ?? from).borderTopLeftRadius) || 0;
   const r1 = parseFloat(getComputedStyle(to).borderTopLeftRadius) || 0;
   frame.style.borderRadius = `${r1}px`;
   if (Math.abs((r1 * F0.w) / F1.w - r0) > 4 || Math.abs((r1 * F0.h) / F1.h - r0) > 4)

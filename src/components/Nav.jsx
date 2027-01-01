@@ -97,7 +97,7 @@ export default function Nav() {
         {/* the logo has its own layer: the links' difference blend would turn the gold blue */}
         <div className={`nav nav--brand ${place}`}>
           <div className="nav__bar" ref={brand}>
-            <TLink to="/" title="Home" className={`logo logo--${open || solid ? 'light' : tone}`} aria-label="PropAngel home">
+            <TLink to="/" title="Home" plain className={`logo logo--${open || solid ? 'light' : tone}`} aria-label="PropAngel home">
               <Logo />
             </TLink>
           </div>

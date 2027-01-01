@@ -25,7 +25,7 @@ export default function Footer() {
     <footer ref={root} className="footer">
       <div className="container footer__top">
         <div className="footer__cta">
-          <TLink to="/" title="Home" className="footer__logo" aria-label="PropAngel home">
+          <TLink to="/" title="Home" plain className="footer__logo" aria-label="PropAngel home">
             <Logo />
           </TLink>
           <p className="footer__kicker">Ready to take the next step in Mumbai real estate?</p>

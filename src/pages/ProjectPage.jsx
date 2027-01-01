@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CubeIcon, PillButton, Eyebrow, WhatsAppIcon } from '../components/ui';
+import { Arrow, CubeIcon, PillButton, Eyebrow, WhatsAppIcon } from '../components/ui';
 import { has3D, warm3D } from '../data/models';
 import { TLink } from '../components/Transition';
 import HeroPicture from '../components/HeroPicture';
@@ -70,6 +70,20 @@ export function ProjectHead({ p, actions }) {
         <p className="pp-by">
           by {p.developer} · {p.location}
         </p>
+        {has3D(p.slug) && (
+          <TLink to={`/projects/${p.slug}/3d`} title={`${p.name} in 3D`} className="pp-3d" onPointerDown={() => warm3D(p.slug)}>
+            <span className="pp-3d__cube">
+              <CubeIcon />
+            </span>
+            <span className="pp-3d__text">
+              <b>View in 3D</b>
+              <small>Turn it, zoom in, look around</small>
+            </span>
+            <span className="pp-3d__go">
+              <Arrow />
+            </span>
+          </TLink>
+        )}
         <div className="pp-price">
           <div>
             <span>{p.from ? `Starting ${p.fromNote || 'price'}` : 'Price'}</span>
@@ -117,6 +131,13 @@ export default function ProjectPage({ p, next }) {
   const areaLabel = p.areaLabel || 'Carpet area';
   const hasTotal = p.units?.some((u) => u[2]);
   const unit = p.units?.some((u) => /sq\.ft$/.test(u[1])) && <small>sq.ft</small>;
+
+  // somebody reading about a project that has a 3D model may well open it: have it ready
+  useEffect(() => {
+    if (!has3D(p.slug)) return;
+    const t = setTimeout(() => warm3D(p.slug), 2500);
+    return () => clearTimeout(t);
+  }, [p.slug]);
 
   // the phone's action bar slides in once the buttons at the top have scrolled away
   useEffect(() => {

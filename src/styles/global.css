@@ -470,6 +470,16 @@ ul {
   color: var(--on-dark-muted);
 }
 
+/* the logo goes home with no curtain: the page just fades in (Transition.jsx) */
+html[data-nav='plain'] main {
+  animation: page-in 0.32s ease-out backwards;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ---------- nav ---------- */
 .nav {
   position: fixed;

@@ -15,7 +15,8 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
 
 /**
  * Moving between pages. A project opens out of its card: the picture grows into the main picture of its page
- * (lib/zoom.js). Everything else gets a full-screen curtain that wipes up.
+ * (lib/zoom.js). The logo goes straight home, with no more than a short fade. Everything else gets a
+ * full-screen curtain that wipes up.
  */
 export function TransitionProvider({ children }) {
   const curtain = useRef(null);
@@ -23,6 +24,7 @@ export function TransitionProvider({ children }) {
   const busy = useRef(false);
   const first = useRef(true);
   const zoom = useRef(null); // the zoom on screen: { to, end(), … }
+  const plainTo = useRef(null); // where a plain move (no curtain) is heading
   const probe = useRef(null);
   const [head, setHead] = useState(null); // the top of the page a zoom is heading for, laid out unseen
   const navigate = useNavigate();
@@ -85,13 +87,18 @@ export function TransitionProvider({ children }) {
   }, []);
 
   const go = useCallback(
-    async (to, title, frame) => {
+    async (to, title, frame, plain) => {
       if (busy.current) return;
       if (to === location.pathname) {
         scrollToTop();
         return;
       }
       if (prefersReducedMotion()) return navigate(to);
+      if (plain) {
+        // straight there, as the browser's own back button goes; the new page only fades in (see global.css)
+        plainTo.current = to;
+        return navigate(to);
+      }
       busy.current = true;
       if (frame && (await zoomFrom(frame, to))) return;
       setHead(null);
@@ -120,6 +127,17 @@ export function TransitionProvider({ children }) {
       return;
     }
     zoom.current?.end(); // somebody went back while a project was still opening
+    if (plainTo.current === location.pathname) {
+      plainTo.current = null;
+      document.documentElement.dataset.nav = 'plain'; // set with the new page, so that it is the one that fades in
+      const t = setTimeout(() => {
+        delete document.documentElement.dataset.nav;
+        ScrollTrigger.refresh();
+      }, 400);
+      return () => clearTimeout(t);
+    }
+    plainTo.current = null;
+    delete document.documentElement.dataset.nav;
     const delay = isLite() ? 0.08 : 0.15;
     const tween = gsap.to(curtain.current, {
       yPercent: -100,
@@ -151,8 +169,12 @@ export function TransitionProvider({ children }) {
   );
 }
 
-/** Internal link. A project's card (it holds a `data-zoom-from` frame) zooms open, other links play the curtain. */
-export function TLink({ to, title, children, className, onClick, ...rest }) {
+/**
+ * Internal link. A project's card (it holds a `data-zoom-from` frame) zooms open, other links play the curtain.
+ * `frame` names the picture to zoom from when it is not inside the link (it gets the click and returns the
+ * element); `plain` goes there with no curtain.
+ */
+export function TLink({ to, title, children, className, onClick, frame, plain, ...rest }) {
   const { go } = useTransitionNav();
   return (
     <a
@@ -162,7 +184,7 @@ export function TLink({ to, title, children, className, onClick, ...rest }) {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
         e.preventDefault();
         onClick?.(e);
-        go(to, title, e.currentTarget.querySelector('[data-zoom-from]'));
+        go(to, title, frame ? frame(e) : e.currentTarget.querySelector('[data-zoom-from]'), plain);
       }}
       {...rest}
     >
